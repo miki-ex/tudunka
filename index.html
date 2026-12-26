@@ -1446,14 +1446,14 @@
       }
     }
 
-    function scrollTaskAboveKeyboard(el) {
+        function scrollTaskAboveKeyboard(el) {
       if (!el) return;
       const rect = el.getBoundingClientRect();
       const vvHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
       const toolbarHeight = editToolbar && !editToolbar.classList.contains("hidden")
         ? editToolbar.offsetHeight
         : 0;
-      const safeBottom = vvHeight - toolbarHeight - 20;
+      const safeBottom = vvHeight - toolbarHeight - 24;
 
       if (rect.bottom > safeBottom) {
         window.scrollBy({ top: rect.bottom - safeBottom, behavior: "smooth" });
@@ -1475,12 +1475,21 @@
       sel.removeAllRanges();
       sel.addRange(range);
 
-      // Первая быстрая корректировка (если клавиатура уже открыта)
-      setTimeout(() => scrollTaskAboveKeyboard(el), 90);
-      // Вторая корректировка после полного выезда виртуальной клавиатуры на Android
-      setTimeout(() => scrollTaskAboveKeyboard(el), 340);
-    }
+      // Сразу подкручиваем, если клавиатура уже открыта
+      requestAnimationFrame(() => scrollTaskAboveKeyboard(el));
 
+      // И ловим момент, когда клавиатура в PWA закончит выезжать снизу
+      if (window.visualViewport) {
+        const onViewportResize = () => {
+          updateToolbarPosition();
+          scrollTaskAboveKeyboard(el);
+        };
+        window.visualViewport.addEventListener("resize", onViewportResize);
+        setTimeout(() => {
+          window.visualViewport.removeEventListener("resize", onViewportResize);
+        }, 1200);
+      }
+    }
 
 
     function addRootTask() {
