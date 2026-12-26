@@ -894,6 +894,105 @@
       display: none;
     }
 
+	    /* Раздел «Памятные даты и регулярные платежи» */
+    .dates-section.hidden {
+      display: none;
+    }
+
+    .dates-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .dates-header-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .date-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+
+    .date-card.soon {
+      border-color: #f0a160;
+      background: #fffbeb;
+    }
+
+    .date-card.today {
+      border-color: #e57373;
+      background: #fef2f2;
+    }
+
+    .date-card-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .date-card-title {
+      font-size: var(--task-font-size);
+      font-weight: 600;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .date-card-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .date-countdown-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      white-space: nowrap;
+    }
+
+    .date-card.soon .date-countdown-badge {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .date-card.today .date-countdown-badge {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .date-card-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .date-mini-btn {
+      padding: 5px 7px;
+      font-size: 13px;
+      border-radius: 7px;
+    }
+
+	.hidden {
+	display: none !important; 
+	}
 	
   </style>
 </head>
@@ -929,7 +1028,8 @@
       <div class="toolbar">
         <button id="groupProjectsBtn">📁 По проектам</button>
         <button id="archiveModeBtn" title="Показать или скрыть архив шаблонов">📦 Архив</button>
-        <button id="expandAllBtn">Развернуть</button>
+        <button id="datesModeBtn" title="Памятные даты и регулярные платежи">📅 Даты</button>
+		<button id="expandAllBtn">Развернуть</button>
         <button id="collapseAllBtn">Свернуть</button>
         <button id="fontSizeBtn" title="Изменить размер шрифта задач">Аа 16</button>
         <select id="projectFilterSelect" class="filter-select" title="Фильтр по проекту">
@@ -960,6 +1060,13 @@
         <button id="bottomAddBtn" class="bottom-add-btn" title="Добавить задачу">+</button>
         <button id="bottomHomeBtn" class="bottom-home-btn hidden" title="Вернуться во все задачи">🏠</button>
       </div>
+      <section id="datesSection" class="dates-section hidden">
+        <div class="dates-header-bar">
+          <div class="dates-header-title">📅 Памятные даты и платежи</div>
+          <button type="button" id="addDateOpenBtn" class="sheet-close-btn">+ Добавить</button>
+        </div>
+        <div id="datesListContainer"></div>
+      </section>
     </div>
   </div>
 
@@ -1081,6 +1188,36 @@
     </div>
   </div>
 
+  <!-- Выдвижная панель добавления/редактирования памятной даты -->
+  <div id="dateModalBackdrop" class="modal-backdrop hidden">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="dateModalTitle">
+      <div class="sheet-header">
+        <div id="dateModalTitle" class="sheet-title">Новая памятная дата</div>
+        <button type="button" id="dateModalCloseBtn" class="sheet-close-btn">Готово</button>
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="dateTitleInput">Название события / кому / за что</label>
+        <input type="text" id="dateTitleInput" class="sheet-input" placeholder="Например: День рождения мамы или Оплата связи..." />
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="dateValueInput">Дата</label>
+        <input type="date" id="dateValueInput" class="sheet-input" />
+      </div>
+
+      <div class="sheet-group">
+        <span class="sheet-label">Периодичность</span>
+        <div id="dateRepeatGrid" class="pill-grid"></div>
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="dateNoteInput">Заметка (необязательно)</label>
+        <input type="text" id="dateNoteInput" class="sheet-input" placeholder="Например: тариф 550 ₽, номер телефона..." />
+      </div>
+    </div>
+  </div>
+
 
   <script>
     const STORAGE_KEY = "tudunka_tasks_v1";
@@ -1089,6 +1226,12 @@
     let zoomedTaskId = null;
     let groupByProjects = false;
     let showArchiveMode = false;
+	
+    const DATES_STORAGE_KEY = "tudunka_dates_v1";
+    let memorableDates = [];
+    let showDatesMode = false;
+    let editingDateId = null;
+	
     let searchQuery = "";
 	let activeTaskId = null;
 	let selectedProjectFilter = "";
@@ -1140,6 +1283,17 @@
           ]
         })
       ];
+	
+	  try {
+        const savedDates = localStorage.getItem(DATES_STORAGE_KEY);
+        if (savedDates) {
+          const parsedDates = JSON.parse(savedDates);
+          if (Array.isArray(parsedDates)) memorableDates = parsedDates;
+        }
+      } catch (e) {
+        console.error("Ошибка загрузки дат:", e);
+      }
+
     }
 
     let saveTimer = null;
@@ -1149,6 +1303,7 @@
       clearTimeout(saveTimer);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
+        localStorage.setItem(DATES_STORAGE_KEY, JSON.stringify(memorableDates));
         saveTimer = setTimeout(() => {
           badge.textContent = "Готово";
         }, 250);
@@ -1491,6 +1646,25 @@
     function render() {
       renderBreadcrumbs();
 	  
+      const taskContainer = document.getElementById("taskContainer");
+      const bottomAddWrap = document.querySelector(".bottom-add-wrap");
+      const datesSection = document.getElementById("datesSection");
+      const breadcrumbsEl = document.getElementById("breadcrumbs");
+
+      if (showDatesMode) {
+        taskContainer.classList.add("hidden");
+        bottomAddWrap.classList.add("hidden");
+        breadcrumbsEl.classList.add("hidden");
+        document.getElementById("archiveBanner").classList.add("hidden");
+        datesSection.classList.remove("hidden");
+        renderMemorableDates();
+        return;
+      } else {
+        taskContainer.classList.remove("hidden");
+        bottomAddWrap.classList.remove("hidden");
+        datesSection.classList.add("hidden");
+      }
+	  
        const archiveBanner = document.getElementById("archiveBanner");
       if (archiveBanner) {
         archiveBanner.classList.toggle("hidden", !showArchiveMode);
@@ -1696,7 +1870,13 @@
 
     // Экспорт и импорт JSON
     document.getElementById("exportBtn").onclick = () => {
-      const blob = new Blob([JSON.stringify(treeData, null, 2)], { type: "application/json" });
+      const payload = {
+        version: 2,
+        tasks: treeData,
+        dates: memorableDates
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -1715,9 +1895,17 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
-          const parsed = JSON.parse(ev.target.result);
+                    const parsed = JSON.parse(ev.target.result);
           if (Array.isArray(parsed)) {
             treeData = parsed.map(normalizeTask);
+            zoomedTaskId = null;
+            saveData();
+            render();
+          } else if (parsed && Array.isArray(parsed.tasks)) {
+            treeData = parsed.tasks.map(normalizeTask);
+            if (Array.isArray(parsed.dates)) {
+              memorableDates = parsed.dates;
+            }
             zoomedTaskId = null;
             saveData();
             render();
@@ -2341,6 +2529,11 @@
       zoomedTaskId = null;
       const btn = document.getElementById("archiveModeBtn");
       if (btn) btn.classList.toggle("active", showArchiveMode);
+	  
+	  showDatesMode = false;
+      const datesBtn = document.getElementById("datesModeBtn");
+      if (datesBtn) datesBtn.classList.remove("active");
+	  
       render();
     }
 
@@ -2350,6 +2543,263 @@
 
     document.getElementById("exitArchiveBtn").onclick = () => {
       setArchiveMode(false);
+    };
+
+    // --- Модуль «Памятные даты и регулярные платежи» ---
+    const DATE_REPEAT_MODES = [
+      { id: "yearly", label: "Ежегодно" },
+      { id: "monthly", label: "Ежемесячно" },
+      { id: "once", label: "Один раз" }
+    ];
+
+    function getNextDateOccurrence(item) {
+      if (!item || !item.date) return null;
+      const parts = item.date.split("-");
+      if (parts.length !== 3) return null;
+
+      const origYear = Number(parts[0]);
+      const origMonth = Number(parts[1]) - 1;
+      const origDay = Number(parts[2]);
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const repeat = item.repeat || "yearly";
+
+      let targetDate = null;
+
+      if (repeat === "once") {
+        targetDate = new Date(origYear, origMonth, origDay);
+      } else if (repeat === "yearly") {
+        let year = today.getFullYear();
+        let candidate = new Date(year, origMonth, Math.min(origDay, new Date(year, origMonth + 1, 0).getDate()));
+        const currentCycleKey = `${year}`;
+        if (candidate < today || item.doneCycleKey === currentCycleKey) {
+          year += 1;
+          candidate = new Date(year, origMonth, Math.min(origDay, new Date(year, origMonth + 1, 0).getDate()));
+        }
+        targetDate = candidate;
+      } else if (repeat === "monthly") {
+        let year = today.getFullYear();
+        let month = today.getMonth();
+        let candidate = new Date(year, month, Math.min(origDay, new Date(year, month + 1, 0).getDate()));
+        const currentCycleKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+        if (candidate < today || item.doneCycleKey === currentCycleKey) {
+          month += 1;
+          if (month > 11) {
+            month = 0;
+            year += 1;
+          }
+          candidate = new Date(year, month, Math.min(origDay, new Date(year, month + 1, 0).getDate()));
+        }
+        targetDate = candidate;
+      }
+
+      const diffDays = Math.round((targetDate - today) / (1000 * 60 * 60 * 24));
+      const yearsDiff = repeat === "yearly" && origYear > 1900 && targetDate.getFullYear() > origYear
+        ? targetDate.getFullYear() - origYear
+        : null;
+
+      const formattedDate = targetDate.toLocaleDateString("ru-RU", {
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+
+      return { targetDate, diffDays, yearsDiff, formattedDate };
+    }
+
+    function renderMemorableDates() {
+      const container = document.getElementById("datesListContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const enriched = memorableDates
+        .map(item => ({ item, info: getNextDateOccurrence(item) }))
+        .filter(entry => entry.info !== null)
+        .sort((a, b) => a.info.diffDays - b.info.diffDays);
+
+      if (enriched.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "text-align:center; color:var(--muted); padding:24px 12px; font-size:14px;";
+        empty.textContent = "Пока нет памятных дат. Нажмите «+ Добавить», чтобы сохранить день рождения или дату регулярного платежа.";
+        container.appendChild(empty);
+        return;
+      }
+
+      const repeatLabels = { yearly: "Ежегодно", monthly: "Ежемесячно", once: "Разово" };
+
+      enriched.forEach(({ item, info }) => {
+        const card = document.createElement("div");
+        card.className = "date-card";
+        if (info.diffDays === 0) card.classList.add("today");
+        else if (info.diffDays > 0 && info.diffDays <= 3) card.classList.add("soon");
+
+        const main = document.createElement("div");
+        main.className = "date-card-main";
+
+        const title = document.createElement("div");
+        title.className = "date-card-title";
+        title.textContent = item.title || "Без названия";
+        main.appendChild(title);
+
+        const sub = document.createElement("div");
+        sub.className = "date-card-sub";
+
+        let metaText = `${info.formattedDate} · ${repeatLabels[item.repeat || "yearly"]}`;
+        if (info.yearsDiff) metaText += ` (${info.yearsDiff} л.)`;
+        if (item.note) metaText += ` · ${item.note}`;
+        sub.textContent = metaText;
+        main.appendChild(sub);
+
+        const actions = document.createElement("div");
+        actions.className = "date-card-actions";
+
+        const badge = document.createElement("span");
+        badge.className = "date-countdown-badge";
+        if (info.diffDays === 0) badge.textContent = "Сегодня!";
+        else if (info.diffDays === 1) badge.textContent = "Завтра";
+        else if (info.diffDays > 1) badge.textContent = `Через ${info.diffDays} дн.`;
+        else badge.textContent = `${info.diffDays} дн.`;
+        actions.appendChild(badge);
+
+        if ((item.repeat || "yearly") !== "once") {
+          const doneCycleBtn = document.createElement("button");
+          doneCycleBtn.type = "button";
+          doneCycleBtn.className = "date-mini-btn";
+          doneCycleBtn.textContent = "✓";
+          doneCycleBtn.title = "Отметить выполненным в этом периоде";
+          doneCycleBtn.onclick = () => {
+            const y = info.targetDate.getFullYear();
+            const m = String(info.targetDate.getMonth() + 1).padStart(2, "0");
+            item.doneCycleKey = item.repeat === "monthly" ? `${y}-${m}` : `${y}`;
+            saveData();
+            renderMemorableDates();
+          };
+          actions.appendChild(doneCycleBtn);
+        }
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "date-mini-btn";
+        editBtn.textContent = "✎";
+        editBtn.title = "Редактировать";
+        editBtn.onclick = () => openDateModal(item.id);
+        actions.appendChild(editBtn);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "date-mini-btn";
+        delBtn.textContent = "×";
+        delBtn.title = "Удалить дату";
+        delBtn.onclick = () => {
+          memorableDates = memorableDates.filter(d => d.id !== item.id);
+          saveData();
+          renderMemorableDates();
+        };
+        actions.appendChild(delBtn);
+
+        card.appendChild(main);
+        card.appendChild(actions);
+        container.appendChild(card);
+      });
+    }
+
+    function renderDateRepeatPills(selectedRepeat) {
+      const grid = document.getElementById("dateRepeatGrid");
+      grid.innerHTML = "";
+      DATE_REPEAT_MODES.forEach(mode => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-option" + (selectedRepeat === mode.id ? " selected" : "");
+        btn.textContent = mode.label;
+        btn.onclick = () => {
+          const item = memorableDates.find(d => d.id === editingDateId);
+          if (item) {
+            item.repeat = mode.id;
+            item.doneCycleKey = "";
+            saveData();
+            renderDateRepeatPills(mode.id);
+          }
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function openDateModal(dateId = null) {
+      blurActiveTask();
+      let item = dateId ? memorableDates.find(d => d.id === dateId) : null;
+
+      if (!item) {
+        const todayStr = new Date().toISOString().slice(0, 10);
+        item = {
+          id: "d_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+          title: "",
+          date: todayStr,
+          repeat: "yearly",
+          note: "",
+          doneCycleKey: ""
+        };
+        memorableDates.push(item);
+        document.getElementById("dateModalTitle").textContent = "Новая памятная дата";
+      } else {
+        document.getElementById("dateModalTitle").textContent = "Редактировать дату";
+      }
+
+      editingDateId = item.id;
+      document.getElementById("dateTitleInput").value = item.title || "";
+      document.getElementById("dateValueInput").value = item.date || "";
+      document.getElementById("dateNoteInput").value = item.note || "";
+      renderDateRepeatPills(item.repeat || "yearly");
+
+      document.getElementById("dateModalBackdrop").classList.remove("hidden");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeDateModal() {
+      if (editingDateId) {
+        const item = memorableDates.find(d => d.id === editingDateId);
+        if (item && !item.title.trim()) {
+          memorableDates = memorableDates.filter(d => d.id !== editingDateId);
+        }
+      }
+      editingDateId = null;
+      document.body.classList.remove("modal-open");
+      document.getElementById("dateModalBackdrop").classList.add("hidden");
+      saveData();
+      renderMemorableDates();
+    }
+
+    document.getElementById("datesModeBtn").onclick = () => {
+      showDatesMode = !showDatesMode;
+      document.getElementById("datesModeBtn").classList.toggle("active", showDatesMode);
+      if (showDatesMode) {
+        showArchiveMode = false;
+        const archBtn = document.getElementById("archiveModeBtn");
+        if (archBtn) archBtn.classList.remove("active");
+      }
+      render();
+    };
+
+    document.getElementById("addDateOpenBtn").onclick = () => openDateModal(null);
+    document.getElementById("dateModalCloseBtn").onclick = closeDateModal;
+
+    document.getElementById("dateModalBackdrop").onclick = (e) => {
+      if (e.target.id === "dateModalBackdrop") closeDateModal();
+    };
+
+    document.getElementById("dateTitleInput").oninput = (e) => {
+      const item = memorableDates.find(d => d.id === editingDateId);
+      if (item) { item.title = e.target.value; saveData(); }
+    };
+
+    document.getElementById("dateValueInput").onchange = (e) => {
+      const item = memorableDates.find(d => d.id === editingDateId);
+      if (item) { item.date = e.target.value; item.doneCycleKey = ""; saveData(); }
+    };
+
+    document.getElementById("dateNoteInput").oninput = (e) => {
+      const item = memorableDates.find(d => d.id === editingDateId);
+      if (item) { item.note = e.target.value; saveData(); }
     };
 
 	
