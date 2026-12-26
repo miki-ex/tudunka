@@ -3018,7 +3018,7 @@
       if (repeat === "yearly") params.set("recur", "RRULE:FREQ=YEARLY");
       if (repeat === "monthly") params.set("recur", "RRULE:FREQ=MONTHLY");
 
-      const url = `https://google.com{params.toString()}`;
+      const url = "https://google.com?" + params.toString();
       window.open(url, "_blank");
     }
 
@@ -3258,16 +3258,31 @@
         listBox.appendChild(row);
       });
 
-      if (hasNewUnrung) {
+            if (hasNewUnrung) {
         playReminderChime();
-        if ("Notification" in window && Notification.permission === "granted") {
+        if ("Notification" in window && Notification.permission === "granted" && navigator.serviceWorker) {
           const first = dueList[0];
-          new Notification("ТуДунька — Напоминание", {
-            body: dueList.length > 1 ? `${first.title} (и ещё ${dueList.length - 1})` : first.title,
-            icon: "./icon-512.png"
+          const bodyText = dueList.length > 1
+            ? `${first.title} (и ещё ${dueList.length - 1})`
+            : `${first.title} — ${first.subtitle}`;
+
+          navigator.serviceWorker.ready.then((reg) => {
+            reg.showNotification("ТуДунька — Напоминание", {
+              body: bodyText,
+              icon: "./icon-512.png",
+              badge: "./icon-512.png",
+              tag: "tudunka-reminder-" + first.id,
+              renotify: true,
+              requireInteraction: true,
+              vibrate: new Array(200, 100, 200)
+            });
           });
         }
       }
+    }
+
+    // Проверяем напоминания при загрузке, разблокировке экрана и каждые 30 секунд
+
     }
 
     // Проверяем напоминания при загрузке, разблокировке экрана и каждые 30 секунд
