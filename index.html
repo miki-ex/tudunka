@@ -1767,13 +1767,26 @@
       window.visualViewport.addEventListener("scroll", updateToolbarPosition);
     }
 
-    // Сделать задачу дочерней (→|)
+        // Сделать задачу дочерней (→|)
     function indentActiveTask() {
       if (!activeTaskId) return;
       const found = findTaskAndParent(treeData, activeTaskId);
       if (!found || found.index === 0) return;
 
-      const prevSibling = found.list[found.index - 1];
+      // Ищем ближайшую предыдущую задачу, видимую в текущем режиме (обычном или архивном)
+      let prevSibling = null;
+      for (let i = found.index - 1; i >= 0; i--) {
+        const candidate = found.list[i];
+        if (!zoomedTaskId) {
+          if (!showArchiveMode && candidate.archived) continue;
+          if (showArchiveMode && !candidate.archived) continue;
+        }
+        prevSibling = candidate;
+        break;
+      }
+
+      if (!prevSibling) return;
+
       found.list.splice(found.index, 1);
       prevSibling.children.push(found.task);
       prevSibling.collapsed = false;
@@ -1782,6 +1795,7 @@
       render();
       focusTaskById(activeTaskId);
     }
+
 
     // Сделать задачу на уровень выше / корневой (|←)
     function outdentActiveTask() {
