@@ -852,6 +852,48 @@
       transform: translateX(-64px);
     }
 
+    /* Кнопки действий (Дублировать / В архив) внутри шторки свойств */
+    .sheet-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .sheet-action-btn {
+      padding: 9px 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 9px;
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .sheet-action-btn:active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .archive-banner {
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      color: #475569;
+      border-radius: 9px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .archive-banner.hidden {
+      display: none;
+    }
+
 	
   </style>
 </head>
@@ -886,6 +928,7 @@
 
       <div class="toolbar">
         <button id="groupProjectsBtn">📁 По проектам</button>
+        <button id="archiveModeBtn" title="Показать или скрыть архив шаблонов">📦 Архив</button>
         <button id="expandAllBtn">Развернуть</button>
         <button id="collapseAllBtn">Свернуть</button>
         <button id="fontSizeBtn" title="Изменить размер шрифта задач">Аа 16</button>
@@ -904,7 +947,12 @@
     </div>
 
     <div class="list-area">
-      <div id="breadcrumbs" class="breadcrumbs hidden"></div>
+            <div id="archiveBanner" class="archive-banner hidden">
+        <span>📦 <strong>Режим архива:</strong> здесь хранятся скрытые эталонные шаблоны</span>
+        <button type="button" id="exitArchiveBtn" style="font-size:12px; padding:3px 8px;">К задачам</button>
+      </div>
+
+	  <div id="breadcrumbs" class="breadcrumbs hidden"></div>
 
       <main id="taskContainer"></main>
 
@@ -1022,6 +1070,14 @@
         <div id="sheetTagChips" class="tag-chips"></div>
         <div id="sheetTagSuggestions" class="tag-suggestions"></div>
       </div>
+	  
+	  <div class="sheet-group">
+        <span class="sheet-label">Действия с веткой</span>
+        <div class="sheet-actions-grid">
+          <button type="button" id="sheetDuplicateBtn" class="sheet-action-btn">📋 Дублировать</button>
+          <button type="button" id="sheetArchiveBtn" class="sheet-action-btn">📦 В архив</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1032,6 +1088,7 @@
     let treeData = [];
     let zoomedTaskId = null;
     let groupByProjects = false;
+    let showArchiveMode = false;
     let searchQuery = "";
 	let activeTaskId = null;
 	let selectedProjectFilter = "";
@@ -1054,6 +1111,7 @@
         createdAt: raw.createdAt || new Date().toISOString().slice(0, 10),
         dueDate: raw.dueDate || "",
         collapsed: Boolean(raw.collapsed),
+		archived: Boolean(raw.archived),
         children: Array.isArray(raw.children) ? raw.children.map(normalizeTask) : []
       };
     }
@@ -1182,19 +1240,26 @@
     }
 
     function filterTree(nodes) {
-      if (!isAnyFilterActive()) return nodes;
       const result = [];
       for (const node of nodes) {
+        const isArchived = Boolean(node.archived);
+        // В обычном режиме скрываем архивные ветки; в режиме архива показываем только их (если не в зуме)
+        if (!zoomedTaskId) {
+          if (!showArchiveMode && isArchived) continue;
+          if (showArchiveMode && !isArchived) continue;
+        }
+
         const filteredChildren = filterTree(node.children);
-        if (matchesFilters(node) || filteredChildren.length > 0) {
+        if (!isAnyFilterActive() || matchesFilters(node) || filteredChildren.length > 0) {
           result.push({
             ...node,
-            _filteredChildren: filteredChildren
+            _filteredChildren: isAnyFilterActive() ? filteredChildren : null
           });
         }
       }
       return result;
     }
+
     
 	function renderBreadcrumbs() {
       const box = document.getElementById("breadcrumbs");
@@ -1425,6 +1490,12 @@
 
     function render() {
       renderBreadcrumbs();
+	  
+       const archiveBanner = document.getElementById("archiveBanner");
+      if (archiveBanner) {
+        archiveBanner.classList.toggle("hidden", !showArchiveMode);
+      }
+	  
       const container = document.getElementById("taskContainer");
       container.innerHTML = "";
 
@@ -1864,7 +1935,12 @@
       renderSheetTags(task);
       renderSheetStatuses(task);
       renderSheetPriorities(task);
-
+		
+      const archBtn = document.getElementById("sheetArchiveBtn");
+      if (archBtn) {
+        archBtn.textContent = task.archived ? "📤 Из архива" : "📦 В архив";
+      }
+		
       document.getElementById("taskMenuBackdrop").classList.remove("hidden");
 	  document.body.classList.add("modal-open");
     }
@@ -2191,7 +2267,78 @@
         closeOpenedSwipe();
       }
     }, { passive: true });
+	
+	    // --- Копирование ветки и работа с архивом шаблонов ---
+    function cloneTaskDeep(task) {
+      const today = new Date().toISOString().slice(0, 10);
+      return {
+        id: generateId(),
+        text: task.text,
+        completed: false,
+        status: "Сделать",
+        priority: task.priority || "Без приоритета",
+        project: task.project || "",
+        tags: Array.isArray(task.tags) ? [...task.tags] : [],
+        createdAt: today,
+        dueDate: task.dueDate || "",
+        collapsed: false,
+        archived: false,
+        children: Array.isArray(task.children) ? task.children.map(cloneTaskDeep) : []
+      };
+    }
 
+    document.getElementById("sheetDuplicateBtn").onclick = () => {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (!found) return;
+
+      const copy = cloneTaskDeep(found.task);
+      // Если дублируем эталон из архива — добавляем копию в корень активных задач
+      if (found.task.archived) {
+        treeData.push(copy);
+        showArchiveMode = false;
+        zoomedTaskId = null;
+        const archModeBtn = document.getElementById("archiveModeBtn");
+        if (archModeBtn) archModeBtn.classList.remove("active");
+      } else {
+        found.list.splice(found.index + 1, 0, copy);
+      }
+
+      saveData();
+      closeTaskMenu();
+    };
+
+    document.getElementById("sheetArchiveBtn").onclick = () => {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (!found) return;
+
+      found.task.archived = !found.task.archived;
+      if (zoomedTaskId === menuTaskId) {
+        zoomedTaskId = null;
+      }
+
+      saveData();
+      closeTaskMenu();
+    };
+
+    function setArchiveMode(state) {
+      showArchiveMode = state;
+      zoomedTaskId = null;
+      const btn = document.getElementById("archiveModeBtn");
+      if (btn) btn.classList.toggle("active", showArchiveMode);
+      render();
+    }
+
+    document.getElementById("archiveModeBtn").onclick = () => {
+      setArchiveMode(!showArchiveMode);
+    };
+
+    document.getElementById("exitArchiveBtn").onclick = () => {
+      setArchiveMode(false);
+    };
+
+	
     // Первый запуск
     loadData();
     render();
