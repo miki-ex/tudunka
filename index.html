@@ -3018,7 +3018,8 @@
       if (repeat === "yearly") params.set("recur", "RRULE:FREQ=YEARLY");
       if (repeat === "monthly") params.set("recur", "RRULE:FREQ=MONTHLY");
 
-      const url = "https://google.com?" + params.toString();
+      const baseCalUrl = "https://google.com" + "/calendar/render?";
+      const url = baseCalUrl + params.toString();
       window.open(url, "_blank");
     }
 
@@ -3281,10 +3282,7 @@
       }
     }
 
-    // Проверяем напоминания при загрузке, разблокировке экрана и каждые 30 секунд
-
-    }
-
+    
     // Проверяем напоминания при загрузке, разблокировке экрана и каждые 30 секунд
     setInterval(checkAndRenderReminders, 30000);
     document.addEventListener("visibilitychange", () => {
