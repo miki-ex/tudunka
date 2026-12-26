@@ -1378,30 +1378,34 @@
 
 
     function loadData() {
+      let tasksLoaded = false;
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) {
             treeData = parsed.map(normalizeTask);
-            return;
+            tasksLoaded = true;
           }
         }
       } catch (e) {
         console.error("Ошибка загрузки:", e);
       }
-      treeData = [
-        normalizeTask({
-          text: "Добро пожаловать в обновлённую ТуДуньку!",
-          priority: "Средний",
-          children: [
-            normalizeTask({ text: "Нажмите на цветной кружок слева, чтобы открыть ветку (зум)", priority: "Высокий" }),
-            normalizeTask({ text: "Нажмите «+» внизу или Enter, чтобы создать новую задачу", priority: "Низкий" })
-          ]
-        })
-      ];
-	
-	  try {
+
+      if (!tasksLoaded) {
+        treeData = [
+          normalizeTask({
+            text: "Добро пожаловать в обновлённую ТуДуньку!",
+            priority: "Средний",
+            children: [
+              normalizeTask({ text: "Нажмите на цветной кружок слева, чтобы открыть ветку (зум)", priority: "Высокий" }),
+              normalizeTask({ text: "Нажмите «+» внизу или Enter, чтобы создать новую задачу", priority: "Низкий" })
+            ]
+          })
+        ];
+      }
+
+      try {
         const savedDates = localStorage.getItem(DATES_STORAGE_KEY);
         if (savedDates) {
           const parsedDates = JSON.parse(savedDates);
@@ -1410,8 +1414,8 @@
       } catch (e) {
         console.error("Ошибка загрузки дат:", e);
       }
-
     }
+
 
     let saveTimer = null;
     function saveData() {
