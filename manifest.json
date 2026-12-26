@@ -1,0 +1,25 @@
+{
+  "name": "ТуДунька — Планировщик задач",
+  "short_name": "ТуДунька",
+  "description": "Мобильный иерархический планировщик задач с проектами, тегами и офлайн-режимом",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef1f5",
+  "theme_color": "#6b8cae",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
