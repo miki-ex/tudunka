@@ -3266,8 +3266,13 @@
         okBtn.onclick = () => {
           entry.ref.remAckKey = entry.ackKey;
           entry.ref.remSnoozeUntil = 0;
+          if (entry.type === "task") {
+            entry.ref.remDate = "";
+            entry.ref.remTime = "";
+          }
           saveData();
           checkAndRenderReminders();
+          render();
         };
 
         acts.appendChild(snoozeBtn);
