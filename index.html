@@ -2995,40 +2995,55 @@
     document.getElementById("testSoundBtn").onclick = playReminderChime;
     updateSoundButtonUI();
 
-    function downloadCalendarIcs(title, dateStr, timeStr = "", description = "", repeat = "once") {
+        function downloadCalendarIcs(title, dateStr, timeStr = "", description = "", repeat = "once") {
       if (!dateStr) {
         alert("Сначала выберите дату для напоминания.");
         return;
       }
       const cleanDate = dateStr.replace(/-/g, "");
-      let dtStart = "";
-      let dtEnd = "";
-      if (timeStr) {
-        const cleanTime = timeStr.replace(":", "") + "00";
-        dtStart = `DTSTART:${cleanDate}T${cleanTime}`;
-        dtEnd = `DTEND:${cleanDate}T${cleanTime}`;
-      } else {
-        dtStart = `DTSTART;VALUE=DATE:${cleanDate}`;
-        dtEnd = `DTEND;VALUE=DATE:${cleanDate}`;
-      }
+      const effectiveTime = timeStr || "09:00";
+      const [hh, mm] = effectiveTime.split(":");
+      const startHour = String(Number(hh) || 9).padStart(2, "0");
+      const startMin = String(Number(mm) || 0).padStart(2, "0");
+
+      // Длительность события 30 минут (требование мобильного Google Календаря)
+      const endDateObj = new Date(2000, 0, 1, Number(startHour), Number(startMin) + 30);
+      const endHour = String(endDateObj.getHours()).padStart(2, "0");
+      const endMin = String(endDateObj.getMinutes()).padStart(2, "0");
+
+      const dtStart = `DTSTART:${cleanDate}T${startHour}${startMin}00`;
+      const dtEnd = `DTEND:${cleanDate}T${endHour}${endMin}00`;
+
+      // Обязательный штамп времени DTSTAMP в UTC
+      const now = new Date();
+      const dtStamp =
+        now.getUTCFullYear() +
+        String(now.getUTCMonth() + 1).padStart(2, "0") +
+        String(now.getUTCDate()).padStart(2, "0") + "T" +
+        String(now.getUTCHours()).padStart(2, "0") +
+        String(now.getUTCMinutes()).padStart(2, "0") +
+        String(now.getUTCSeconds()).padStart(2, "0") + "Z";
 
       let rrule = "";
       if (repeat === "yearly") rrule = "RRULE:FREQ=YEARLY\r\n";
       if (repeat === "monthly") rrule = "RRULE:FREQ=MONTHLY\r\n";
 
       const safeTitle = (title || "Напоминание ТуДунька").replace(/\r?\n/g, " ");
-      const safeDesc = (description || "").replace(/\r?\n/g, "\\n");
+      const safeDesc = (description || "Создано в планировщике ТуДунька").replace(/\r?\n/g, "\\n");
 
       const icsContent =
         "BEGIN:VCALENDAR\r\n" +
         "VERSION:2.0\r\n" +
-        "PRODID:-//Tudunka//Planner//RU\r\n" +
+        "PRODID:-//Tudunka//Mobile Planner//RU\r\n" +
+        "CALSCALE:GREGORIAN\r\n" +
+        "METHOD:PUBLISH\r\n" +
         "BEGIN:VEVENT\r\n" +
-        `UID:${Date.now()}@tudunka\r\n` +
-        `SUMMARY:${safeTitle}\r\n` +
-        `DESCRIPTION:${safeDesc}\r\n` +
+        `UID:${Date.now()}@tudunka.app\r\n` +
+        `DTSTAMP:${dtStamp}\r\n` +
         `${dtStart}\r\n` +
         `${dtEnd}\r\n` +
+        `SUMMARY:${safeTitle}\r\n` +
+        `DESCRIPTION:${safeDesc}\r\n` +
         rrule +
         "BEGIN:VALARM\r\n" +
         "TRIGGER:-PT0M\r\n" +
@@ -3036,13 +3051,13 @@
         `DESCRIPTION:${safeTitle}\r\n` +
         "END:VALARM\r\n" +
         "END:VEVENT\r\n" +
-        "END:VCALENDAR";
+        "END:VCALENDAR\r\n";
 
       const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "reminder.ics";
+      a.download = "tudunka_reminder.ics";
       a.click();
       URL.revokeObjectURL(url);
     }
