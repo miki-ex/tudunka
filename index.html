@@ -29,6 +29,7 @@
       --prio-medium: #7bc48a;
       --prio-low: #78a8dc;
       --prio-none: #b0b8c4;
+	  --task-font-size: 16px;
     }
 
     * {
@@ -319,7 +320,9 @@
     .task-text {
       flex: 1;
       min-width: 0;
-      min-height: 24px;
+      min-height: 22px;
+      font-size: var(--task-font-size);
+      line-height: 1.35;
       outline: none;
       white-space: pre-wrap;
       word-break: break-word;
@@ -860,6 +863,7 @@
         <button id="groupProjectsBtn">📁 По проектам</button>
         <button id="expandAllBtn">Развернуть</button>
         <button id="collapseAllBtn">Свернуть</button>
+        <button id="fontSizeBtn" title="Изменить размер шрифта задач">Аа 16</button>
         <select id="projectFilterSelect" class="filter-select" title="Фильтр по проекту">
           <option value="">Все проекты</option>
         </select>
@@ -1556,6 +1560,28 @@
       saveData();
       render();
     };
+
+	    // --- Переключение и сохранение размера шрифта задач ---
+    const FONT_SIZES =;
+    const FONT_SIZE_KEY = "tudunka_font_size";
+    let currentFontSize = Number(localStorage.getItem(FONT_SIZE_KEY)) || 16;
+
+    function applyTaskFontSize(size) {
+      if (!FONT_SIZES.includes(size)) size = 16;
+      currentFontSize = size;
+      document.documentElement.style.setProperty("--task-font-size", size + "px");
+      const btn = document.getElementById("fontSizeBtn");
+      if (btn) btn.textContent = "Аа " + size;
+      localStorage.setItem(FONT_SIZE_KEY, String(size));
+    }
+
+    document.getElementById("fontSizeBtn").onclick = () => {
+      const nextIdx = (FONT_SIZES.indexOf(currentFontSize) + 1) % FONT_SIZES.length;
+      applyTaskFontSize(FONT_SIZES[nextIdx]);
+    };
+
+    applyTaskFontSize(currentFontSize);
+
 
     const searchInput = document.getElementById("searchInput");
     searchInput.oninput = () => {
