@@ -253,26 +253,26 @@
       padding: 0;
     }
 
-    .task-list .task-list {
-      padding-left: 18px;
+        .task-list .task-list {
+      padding-left: 14px;
       border-left: 1px dashed #c8d2de;
-      margin-left: 11px;
-	  margin-top: 6px;
+      margin-left: 9px;
+      margin-top: 3px;
     }
 
     .task-item {
-      margin-bottom: 5px;
+      margin-bottom: 3px;
     }
 
     .task-row {
       display: flex;
-	  flex-wrap: wrap;
+      flex-wrap: wrap;
       align-items: flex-start;
-      gap: 9px;
+      gap: 7px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 6px 9px 10px;
+      border-radius: 8px;
+      padding: 5px 5px 5px 8px;
     }
 
     .task-row:focus-within {
@@ -282,36 +282,36 @@
     /* Крупный кружочек зума / приоритета */
     .zoom-dot-btn {
       flex-shrink: 0;
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       padding: 0;
       border: none;
       background: transparent;
       border-radius: 50%;
-      margin-top: 2px;
+      margin-top: 1px;
     }
 
     .zoom-dot {
-      width: 14px;
-      height: 14px;
+      width: 13px;
+      height: 13px;
       border-radius: 50%;
       display: block;
       background: var(--prio-none);
-      box-shadow: 0 0 0 3px rgba(176, 184, 196, 0.22);
+      box-shadow: 0 0 0 2px rgba(176, 184, 196, 0.22);
     }
 
-    .zoom-dot.prio-critical { background: var(--prio-critical); box-shadow: 0 0 0 3px rgba(229, 115, 115, 0.22); }
-    .zoom-dot.prio-high     { background: var(--prio-high);     box-shadow: 0 0 0 3px rgba(240, 161, 96, 0.22); }
-    .zoom-dot.prio-medium   { background: var(--prio-medium);   box-shadow: 0 0 0 3px rgba(123, 196, 138, 0.22); }
-    .zoom-dot.prio-low      { background: var(--prio-low);      box-shadow: 0 0 0 3px rgba(120, 168, 220, 0.22); }
-    .zoom-dot.prio-none     { background: var(--prio-none);     box-shadow: 0 0 0 3px rgba(176, 184, 196, 0.22); }
+    .zoom-dot.prio-critical { background: var(--prio-critical); box-shadow: 0 0 0 2px rgba(229, 115, 115, 0.22); }
+    .zoom-dot.prio-high     { background: var(--prio-high);     box-shadow: 0 0 0 2px rgba(240, 161, 96, 0.22); }
+    .zoom-dot.prio-medium   { background: var(--prio-medium);   box-shadow: 0 0 0 2px rgba(123, 196, 138, 0.22); }
+    .zoom-dot.prio-low      { background: var(--prio-low);      box-shadow: 0 0 0 2px rgba(120, 168, 220, 0.22); }
+    .zoom-dot.prio-none     { background: var(--prio-none);     box-shadow: 0 0 0 2px rgba(176, 184, 196, 0.22); }
 
     /* Квадратик выполнения */
     .task-check {
       flex-shrink: 0;
-      width: 20px;
-      height: 20px;
-      margin: 4px 0 0 0;
+      width: 19px;
+      height: 19px;
+      margin: 2px 0 0 0;
       accent-color: var(--accent);
       cursor: pointer;
     }
@@ -320,14 +320,15 @@
     .task-text {
       flex: 1;
       min-width: 0;
-      min-height: 22px;
+      min-height: 20px;
       font-size: var(--task-font-size);
-      line-height: 1.35;
+      line-height: 1.28;
       outline: none;
       white-space: pre-wrap;
       word-break: break-word;
-      padding-top: 2px;
+      padding-top: 1px;
     }
+
 
     .task-text:empty::before {
       content: "Новая задача...";
@@ -344,7 +345,7 @@
     .toggle-children-btn {
       flex-shrink: 0;
       width: 34px;
-      height: 32px;
+      height: 26px;
       padding: 0;
       border: none;
       background: transparent;
@@ -691,9 +692,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
-      margin-top: 4px;
-      padding: 0 2px;
+      gap: 3px;
+      margin-top: 2px;
+      padding: 0 1px;
     }
 
     .meta-badge-project {
