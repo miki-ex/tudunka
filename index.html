@@ -1462,7 +1462,7 @@
       }
     }
 
-    function focusTaskById(id) {
+        function focusTaskById(id) {
       const el = document.querySelector(`.task-item[data-id="${id}"] .task-row .task-text`);
       if (!el) return;
 
@@ -1475,21 +1475,28 @@
       sel.removeAllRanges();
       sel.addRange(range);
 
-      // Сразу подкручиваем, если клавиатура уже открыта
-      requestAnimationFrame(() => scrollTaskAboveKeyboard(el));
+      const forceScrollAboveKeyboard = () => {
+        updateToolbarPosition();
+        const rect = el.getBoundingClientRect();
+        const vvHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        // В PWA на Android клавиатура иногда перекрывает нижние ~42% экрана, если visualViewport не обновился
+        const effectiveBottom = vvHeight === window.innerHeight
+          ? Math.round(window.innerHeight * 0.52)
+          : vvHeight;
+        const toolbarHeight = editToolbar && !editToolbar.classList.contains("hidden")
+          ? editToolbar.offsetHeight
+          : 44;
+        const safeBottom = effectiveBottom - toolbarHeight - 24;
 
-      // И ловим момент, когда клавиатура в PWA закончит выезжать снизу
-      if (window.visualViewport) {
-        const onViewportResize = () => {
-          updateToolbarPosition();
-          scrollTaskAboveKeyboard(el);
-        };
-        window.visualViewport.addEventListener("resize", onViewportResize);
-        setTimeout(() => {
-          window.visualViewport.removeEventListener("resize", onViewportResize);
-        }, 1200);
-      }
+        if (rect.bottom > safeBottom) {
+          window.scrollBy({ top: rect.bottom - safeBottom, behavior: "smooth" });
+        }
+      };
+
+      setTimeout(forceScrollAboveKeyboard, 120);
+      setTimeout(forceScrollAboveKeyboard, 400);
     }
+
 
 
     function addRootTask() {
