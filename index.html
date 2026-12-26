@@ -994,6 +994,84 @@
 	display: none !important; 
 	}
 	
+	    /* Центр напоминаний: баннер наверху и индикатор в шапке */
+    .reminders-banner {
+      background: #fffbeb;
+      border: 1px solid #f59e0b;
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      box-shadow: 0 2px 8px rgba(245, 158, 11, 0.14);
+    }
+
+    .reminders-banner.hidden {
+      display: none !important;
+    }
+
+    .reminders-banner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 6px;
+    }
+
+    .reminder-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-top: 5px;
+      font-size: 13px;
+    }
+
+    .reminder-item-text {
+      flex: 1;
+      min-width: 0;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .reminder-item-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .reminder-act-btn {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 7px;
+      border-radius: 6px;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: #92400e;
+    }
+
+    .reminder-act-btn.ok {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    .meta-badge-rem {
+      font-size: 11px;
+      line-height: 1.2;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+      font-weight: 600;
+    }
+
+	
   </style>
 </head>
 <body>
@@ -1005,10 +1083,12 @@
           <span id="saveBadge" class="save-badge">Готово</span>
         </div>
         <div class="io-buttons">
+          <button id="soundToggleBtn" title="Звук напоминаний и уведомления">🔔</button>
           <button id="exportBtn" title="Сохранить в файл">💾 В файл</button>
           <button id="importBtn" title="Загрузить из файла">📂 Из файла</button>
           <input type="file" id="importInput" accept=".json,application/json" hidden />
         </div>
+
       </header>
 
       <div class="help-box">
@@ -1047,7 +1127,15 @@
     </div>
 
     <div class="list-area">
-            <div id="archiveBanner" class="archive-banner hidden">
+      <div id="remindersBanner" class="reminders-banner hidden">
+        <div class="reminders-banner-header">
+          <span>🔔 Напоминания</span>
+          <button type="button" id="testSoundBtn" class="reminder-act-btn" title="Проверить звук">🔊 Тест</button>
+        </div>
+        <div id="remindersList"></div>
+      </div>
+
+	  <div id="archiveBanner" class="archive-banner hidden">
         <span>📦 <strong>Режим архива:</strong> здесь хранятся скрытые эталонные шаблоны</span>
         <button type="button" id="exitArchiveBtn" style="font-size:12px; padding:3px 8px;">К задачам</button>
       </div>
@@ -1157,6 +1245,22 @@
           </div>
           <div></div>
         </div>
+		<div class="sheet-group">
+        <span class="sheet-label">Напоминание / Будильник</span>
+        <div class="dates-grid">
+          <div class="date-input-wrap">
+            <input type="date" id="sheetRemDate" class="sheet-input" />
+          </div>
+          <div class="date-input-wrap">
+            <input type="time" id="sheetRemTime" class="sheet-input" />
+            <button type="button" id="sheetClearRemBtn" class="date-clear-btn" title="Очистить напоминание">×</button>
+          </div>
+        </div>
+        <div style="margin-top:6px; display:flex; gap:6px;">
+          <button type="button" id="sheetTaskIcsBtn" class="sheet-action-btn" style="width:100%;">📲 Добавить в календарь телефона</button>
+        </div>
+      </div>
+
       </div>
 
       <div class="sheet-group">
@@ -1215,6 +1319,15 @@
         <label class="sheet-label" for="dateNoteInput">Заметка (необязательно)</label>
         <input type="text" id="dateNoteInput" class="sheet-input" placeholder="Например: тариф 550 ₽, номер телефона..." />
       </div>
+	  
+	  <div class="sheet-group">
+        <span class="sheet-label">Напомнить заранее</span>
+        <div id="dateRemindDaysGrid" class="pill-grid"></div>
+        <div style="margin-top:8px;">
+          <button type="button" id="dateIcsBtn" class="sheet-action-btn" style="width:100%;">📲 Добавить в календарь телефона</button>
+        </div>
+      </div>
+	  
     </div>
   </div>
 
@@ -1255,6 +1368,10 @@
         dueDate: raw.dueDate || "",
         collapsed: Boolean(raw.collapsed),
 		archived: Boolean(raw.archived),
+		remDate: raw.remDate || "",
+        remTime: raw.remTime || "",
+        remAckKey: raw.remAckKey || "",
+        remSnoozeUntil: Number(raw.remSnoozeUntil) || 0,
         children: Array.isArray(raw.children) ? raw.children.map(normalizeTask) : []
       };
     }
@@ -1557,9 +1674,18 @@
       const hasProject = Boolean((realTask.project || "").trim());
       const hasTags = Array.isArray(realTask.tags) && realTask.tags.length > 0;
       const dueInfo = getDueDaysInfo(realTask.dueDate, realTask.completed);
-      if (hasProject || hasTags || dueInfo) {
+      const hasRem = Boolean(realTask.remDate && !realTask.completed);
+      if (hasProject || hasTags || dueInfo || hasRem) {
         const metaLine = document.createElement("div");
         metaLine.className = "task-meta-line";
+
+        if (hasRem) {
+          const remBadge = document.createElement("span");
+          remBadge.className = "meta-badge-rem";
+          const shortDate = realTask.remDate.slice(5).split("-").reverse().join(".");
+          remBadge.textContent = "🔔 " + shortDate + (realTask.remTime ? " " + realTask.remTime : "");
+          metaLine.appendChild(remBadge);
+        }
 
 		if (dueInfo) {
           const dueBadge = document.createElement("span");
@@ -2134,6 +2260,9 @@
       document.getElementById("sheetCreatedAt").value = task.createdAt || "";
       document.getElementById("sheetDueDate").value = task.dueDate || "";
 
+      document.getElementById("sheetRemDate").value = task.remDate || "";
+      document.getElementById("sheetRemTime").value = task.remTime || "";
+
       renderSheetTags(task);
       renderSheetStatuses(task);
       renderSheetPriorities(task);
@@ -2485,6 +2614,10 @@
         dueDate: task.dueDate || "",
         collapsed: false,
         archived: false,
+		remDate: task.remDate || "",
+        remTime: task.remTime || "",
+        remAckKey: "",
+        remSnoozeUntil: 0,
         children: Array.isArray(task.children) ? task.children.map(cloneTaskDeep) : []
       };
     }
@@ -2737,6 +2870,8 @@
           date: todayStr,
           repeat: "yearly",
           note: "",
+		  remindBeforeDays: 1,
+		  remAckKey: "",
           doneCycleKey: ""
         };
         memorableDates.push(item);
@@ -2750,6 +2885,8 @@
       document.getElementById("dateValueInput").value = item.date || "";
       document.getElementById("dateNoteInput").value = item.note || "";
       renderDateRepeatPills(item.repeat || "yearly");
+
+	  renderDateRemindDaysPills(item.remindBeforeDays !== undefined ? item.remindBeforeDays : 1);
 
       document.getElementById("dateModalBackdrop").classList.remove("hidden");
       document.body.classList.add("modal-open");
@@ -2802,10 +2939,366 @@
       if (item) { item.note = e.target.value; saveData(); }
     };
 
+	    // --- Звуковой генератор (Web Audio API) и экспорт в календарь (.ics) ---
+    const SOUND_ENABLED_KEY = "tudunka_sound_enabled";
+    let soundEnabled = localStorage.getItem(SOUND_ENABLED_KEY) !== "false";
+
+    function updateSoundButtonUI() {
+      const btn = document.getElementById("soundToggleBtn");
+      if (btn) {
+        btn.textContent = soundEnabled ? "🔔" : "🔕";
+        btn.title = soundEnabled ? "Звук напоминаний включён" : "Звук напоминаний выключен";
+      }
+    }
+
+    function playReminderChime() {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = new Array(587.33, 880.0); // Ре5 -> Ля5 (мягкий колокольчик)
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.18);
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.22, ctx.currentTime + idx * 0.18 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + idx * 0.18 + 0.55);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.18);
+          osc.stop(ctx.currentTime + idx * 0.18 + 0.6);
+        });
+      } catch (e) {
+        console.warn("Audio blocked until user gesture:", e);
+      }
+    }
+
+    document.getElementById("soundToggleBtn").onclick = () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem(SOUND_ENABLED_KEY, String(soundEnabled));
+      updateSoundButtonUI();
+      if (soundEnabled) {
+        playReminderChime();
+        if ("Notification" in window && Notification.permission === "default") {
+          Notification.requestPermission();
+        }
+      }
+    };
+
+    document.getElementById("testSoundBtn").onclick = playReminderChime;
+    updateSoundButtonUI();
+
+    function downloadCalendarIcs(title, dateStr, timeStr = "", description = "", repeat = "once") {
+      if (!dateStr) {
+        alert("Сначала выберите дату для напоминания.");
+        return;
+      }
+      const cleanDate = dateStr.replace(/-/g, "");
+      let dtStart = "";
+      let dtEnd = "";
+      if (timeStr) {
+        const cleanTime = timeStr.replace(":", "") + "00";
+        dtStart = `DTSTART:${cleanDate}T${cleanTime}`;
+        dtEnd = `DTEND:${cleanDate}T${cleanTime}`;
+      } else {
+        dtStart = `DTSTART;VALUE=DATE:${cleanDate}`;
+        dtEnd = `DTEND;VALUE=DATE:${cleanDate}`;
+      }
+
+      let rrule = "";
+      if (repeat === "yearly") rrule = "RRULE:FREQ=YEARLY\r\n";
+      if (repeat === "monthly") rrule = "RRULE:FREQ=MONTHLY\r\n";
+
+      const safeTitle = (title || "Напоминание ТуДунька").replace(/\r?\n/g, " ");
+      const safeDesc = (description || "").replace(/\r?\n/g, "\\n");
+
+      const icsContent =
+        "BEGIN:VCALENDAR\r\n" +
+        "VERSION:2.0\r\n" +
+        "PRODID:-//Tudunka//Planner//RU\r\n" +
+        "BEGIN:VEVENT\r\n" +
+        `UID:${Date.now()}@tudunka\r\n` +
+        `SUMMARY:${safeTitle}\r\n` +
+        `DESCRIPTION:${safeDesc}\r\n` +
+        `${dtStart}\r\n` +
+        `${dtEnd}\r\n` +
+        rrule +
+        "BEGIN:VALARM\r\n" +
+        "TRIGGER:-PT0M\r\n" +
+        "ACTION:DISPLAY\r\n" +
+        `DESCRIPTION:${safeTitle}\r\n` +
+        "END:VALARM\r\n" +
+        "END:VEVENT\r\n" +
+        "END:VCALENDAR";
+
+      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "reminder.ics";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+	    // --- Настройка напоминаний в шторках задачи и памятной даты ---
+    const REMIND_BEFORE_OPTIONS = new Array(
+      { days: 0, label: "В день события" },
+      { days: 1, label: "За 1 день" },
+      { days: 3, label: "За 3 дня" },
+      { days: 7, label: "За 7 дней" }
+    );
+
+    function renderDateRemindDaysPills(selectedDays) {
+      const grid = document.getElementById("dateRemindDaysGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      REMIND_BEFORE_OPTIONS.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-option" + (Number(selectedDays) === opt.days ? " selected" : "");
+        btn.textContent = opt.label;
+        btn.onclick = () => {
+          const item = memorableDates.find(d => d.id === editingDateId);
+          if (item) {
+            item.remindBeforeDays = opt.days;
+            item.remAckKey = "";
+            saveData();
+            renderDateRemindDaysPills(opt.days);
+          }
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("sheetRemDate").onchange = (e) => {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (found) {
+        found.task.remDate = e.target.value;
+        found.task.remAckKey = "";
+        found.task.remSnoozeUntil = 0;
+        saveData();
+      }
+    };
+
+    document.getElementById("sheetRemTime").onchange = (e) => {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (found) {
+        found.task.remTime = e.target.value;
+        found.task.remAckKey = "";
+        found.task.remSnoozeUntil = 0;
+        saveData();
+      }
+    };
+
+    document.getElementById("sheetClearRemBtn").onclick = () => {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (found) {
+        found.task.remDate = "";
+        found.task.remTime = "";
+        found.task.remAckKey = "";
+        found.task.remSnoozeUntil = 0;
+        document.getElementById("sheetRemDate").value = "";
+        document.getElementById("sheetRemTime").value = "";
+        saveData();
+      }
+    };
+
+    document.getElementById("sheetTaskIcsBtn").onclick = () => {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (!found) return;
+      const t = found.task;
+      const targetDate = t.remDate || t.dueDate;
+      downloadCalendarIcs(t.text.split("\n")[0], targetDate, t.remTime || "", t.text, "once");
+    };
+
+    document.getElementById("dateIcsBtn").onclick = () => {
+      const item = memorableDates.find(d => d.id === editingDateId);
+      if (!item) return;
+      const info = getNextDateOccurrence(item);
+      const nextStr = info
+        ? `${info.targetDate.getFullYear()}-${String(info.targetDate.getMonth() + 1).padStart(2, "0")}-${String(info.targetDate.getDate()).padStart(2, "0")}`
+        : item.date;
+      downloadCalendarIcs(item.title, nextStr, "09:00", item.note || "", item.repeat || "yearly");
+    };
+
+	    // --- Проверка сработавших напоминаний, звуковой сигнал и верхний баннер ---
+    let lastSoundedKeys = new Set();
+
+    function collectDueReminders() {
+      const now = new Date();
+      const nowTs = now.getTime();
+      const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const dueList = [];
+
+      // 1. Проверяем задачи
+      function scanTasks(nodes) {
+        for (const t of nodes) {
+          if (!t.completed && !t.archived && t.remDate) {
+            const timePart = t.remTime || "09:00";
+            const partsD = t.remDate.split("-");
+            const partsT = timePart.split(":");
+            if (partsD.length === 3 && partsT.length >= 2) {
+              const triggerDate = new Date(
+                Number(partsD[0]),
+                Number(partsD[1]) - 1,
+                Number(partsD[2]),
+                Number(partsT[0]),
+                Number(partsT[1]),
+                0
+              );
+              const ackKey = `${t.remDate}_${timePart}`;
+              const isSnoozed = t.remSnoozeUntil && nowTs < t.remSnoozeUntil;
+
+              if (nowTs >= triggerDate.getTime() && t.remAckKey !== ackKey && !isSnoozed) {
+                dueList.push({
+                  type: "task",
+                  id: t.id,
+                  title: (t.text.split("\n")[0] || "Задача без названия").trim(),
+                  subtitle: `Задача · ${t.remDate.slice(5).split("-").reverse().join(".")} в ${timePart}`,
+                  ackKey: ackKey,
+                  ref: t
+                });
+              }
+            }
+          }
+          if (Array.isArray(t.children) && t.children.length > 0) {
+            scanTasks(t.children);
+          }
+        }
+      }
+      scanTasks(treeData);
+
+      // 2. Проверяем памятные даты и регулярные платежи
+      for (const item of memorableDates) {
+        const info = getNextDateOccurrence(item);
+        if (!info) continue;
+        const remindBefore = item.remindBeforeDays !== undefined ? Number(item.remindBeforeDays) : 1;
+        if (info.diffDays <= remindBefore) {
+          const ackKey = `${todayStr}_${item.id}`;
+          const isSnoozed = item.remSnoozeUntil && nowTs < item.remSnoozeUntil;
+          if (item.remAckKey !== ackKey && !isSnoozed) {
+            const whenText = info.diffDays === 0
+              ? "Сегодня!"
+              : info.diffDays === 1
+                ? "Завтра"
+                : `Через ${info.diffDays} дн.`;
+            dueList.push({
+              type: "date",
+              id: item.id,
+              title: item.title || "Памятная дата",
+              subtitle: `Памятная дата · ${whenText} (${info.formattedDate})`,
+              ackKey: ackKey,
+              ref: item
+            });
+          }
+        }
+      }
+
+      return dueList;
+    }
+
+    function checkAndRenderReminders() {
+      const dueList = collectDueReminders();
+      const banner = document.getElementById("remindersBanner");
+      const listBox = document.getElementById("remindersList");
+      if (!banner || !listBox) return;
+
+      if (dueList.length === 0) {
+        banner.classList.add("hidden");
+        listBox.innerHTML = "";
+        return;
+      }
+
+      banner.classList.remove("hidden");
+      listBox.innerHTML = "";
+
+      let hasNewUnrung = false;
+
+      dueList.forEach(entry => {
+        const soundKey = `${entry.type}_${entry.id}_${entry.ackKey}_${entry.ref.remSnoozeUntil || 0}`;
+        if (!lastSoundedKeys.has(soundKey)) {
+          lastSoundedKeys.add(soundKey);
+          hasNewUnrung = true;
+        }
+
+        const row = document.createElement("div");
+        row.className = "reminder-item-row";
+
+        const textCol = document.createElement("div");
+        textCol.className = "reminder-item-text";
+        const titleStrong = document.createElement("strong");
+        titleStrong.textContent = entry.title;
+        const subDiv = document.createElement("div");
+        subDiv.style.fontSize = "11px";
+        subDiv.style.color = "var(--muted)";
+        subDiv.textContent = entry.subtitle;
+        textCol.appendChild(titleStrong);
+        textCol.appendChild(subDiv);
+
+        const acts = document.createElement("div");
+        acts.className = "reminder-item-actions";
+
+        const snoozeBtn = document.createElement("button");
+        snoozeBtn.type = "button";
+        snoozeBtn.className = "reminder-act-btn";
+        snoozeBtn.textContent = "⏰ +15м";
+        snoozeBtn.onclick = () => {
+          entry.ref.remSnoozeUntil = Date.now() + 15 * 60 * 1000;
+          saveData();
+          checkAndRenderReminders();
+        };
+
+        const okBtn = document.createElement("button");
+        okBtn.type = "button";
+        okBtn.className = "reminder-act-btn ok";
+        okBtn.textContent = "✓ Принято";
+        okBtn.onclick = () => {
+          entry.ref.remAckKey = entry.ackKey;
+          entry.ref.remSnoozeUntil = 0;
+          saveData();
+          checkAndRenderReminders();
+        };
+
+        acts.appendChild(snoozeBtn);
+        acts.appendChild(okBtn);
+        row.appendChild(textCol);
+        row.appendChild(acts);
+        listBox.appendChild(row);
+      });
+
+      if (hasNewUnrung) {
+        playReminderChime();
+        if ("Notification" in window && Notification.permission === "granted") {
+          const first = dueList[0];
+          new Notification("ТуДунька — Напоминание", {
+            body: dueList.length > 1 ? `${first.title} (и ещё ${dueList.length - 1})` : first.title,
+            icon: "./icon-512.png"
+          });
+        }
+      }
+    }
+
+    // Проверяем напоминания при загрузке, разблокировке экрана и каждые 30 секунд
+    setInterval(checkAndRenderReminders, 30000);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        checkAndRenderReminders();
+      }
+    });
+
 	
     // Первый запуск
     loadData();
     render();
+	
+    checkAndRenderReminders();
 	
 	// Регистрация Service Worker для работы офлайн (PWA)
     if ("serviceWorker" in navigator) {
