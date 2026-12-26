@@ -1,4 +1,4 @@
-const CACHE_NAME = "tudunka-pwa-v9";
+const CACHE_NAME = "tudunka-pwa-v10";
 const ASSETS = [
   "./",
   "./index.html",
