@@ -50,7 +50,7 @@
     .app-container {
       max-width: 720px;
       margin: 0 auto;
-      padding-bottom: 96px;
+      padding-bottom: 55vh;
     }
 
     /* Визуально отделённая верхняя панель */
@@ -1462,7 +1462,7 @@
       }
     }
 
-        function focusTaskById(id) {
+    function focusTaskById(id) {
       const el = document.querySelector(`.task-item[data-id="${id}"] .task-row .task-text`);
       if (!el) return;
 
@@ -1475,28 +1475,16 @@
       sel.removeAllRanges();
       sel.addRange(range);
 
-      const forceScrollAboveKeyboard = () => {
+      setTimeout(() => {
         updateToolbarPosition();
-        const rect = el.getBoundingClientRect();
-        const vvHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-        // В PWA на Android клавиатура иногда перекрывает нижние ~42% экрана, если visualViewport не обновился
-        const effectiveBottom = vvHeight === window.innerHeight
-          ? Math.round(window.innerHeight * 0.52)
-          : vvHeight;
-        const toolbarHeight = editToolbar && !editToolbar.classList.contains("hidden")
-          ? editToolbar.offsetHeight
-          : 44;
-        const safeBottom = effectiveBottom - toolbarHeight - 24;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 150);
 
-        if (rect.bottom > safeBottom) {
-          window.scrollBy({ top: rect.bottom - safeBottom, behavior: "smooth" });
-        }
-      };
-
-      setTimeout(forceScrollAboveKeyboard, 120);
-      setTimeout(forceScrollAboveKeyboard, 400);
+      setTimeout(() => {
+        updateToolbarPosition();
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 420);
     }
-
 
 
     function addRootTask() {
@@ -1634,15 +1622,13 @@
     }
 
     function showEditToolbar() {
-       editToolbar.classList.remove("hidden");
-      document.querySelector(".app-container").style.paddingBottom = "180px";
+        editToolbar.classList.remove("hidden");
       updateToolbarPosition();
     }
 
     function hideEditToolbar() {
       editToolbar.classList.add("hidden");
       editToolbar.style.bottom = "0px";
-      document.querySelector(".app-container").style.paddingBottom = "96px";
     }
 
     if (window.visualViewport) {
