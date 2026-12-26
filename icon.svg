@@ -1,0 +1,19 @@
+<svg xmlns="http://w3.org" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#6b8cae"/>
+  <rect x="76" y="96" width="360" height="320" rx="44" fill="#ffffff"/>
+  
+  <!-- Строка 1: Красный приоритет + галочка -->
+  <circle cx="136" cy="176" r="20" fill="#e57373"/>
+  <path d="M180 176 l14 14 l28 -30" fill="none" stroke="#6b8cae" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="246" y="164" width="144" height="24" rx="12" fill="#cbd5e1"/>
+
+  <!-- Строка 2: Оранжевый приоритет -->
+  <circle cx="136" cy="256" r="20" fill="#f0a160"/>
+  <rect x="180" y="238" width="36" height="36" rx="9" fill="none" stroke="#94a3b8" stroke-width="10"/>
+  <rect x="246" y="244" width="124" height="24" rx="12" fill="#94a3b8"/>
+
+  <!-- Строка 3: Зелёный приоритет (с отступом иерархии) -->
+  <circle cx="176" cy="336" r="20" fill="#7bc48a"/>
+  <rect x="220" y="318" width="36" height="36" rx="9" fill="none" stroke="#94a3b8" stroke-width="10"/>
+  <rect x="282" y="324" width="108" height="24" rx="12" fill="#cbd5e1"/>
+</svg>

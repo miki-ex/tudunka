@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ТуДунька — Мобильный планировщик</title>
+  
+  <meta name="theme-color" content="#6b8cae" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ТуДунька" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  
+  <style>
+    :root {
+      --bg: #eef1f5;
+      --header-bg: #ffffff;
+      --card: #ffffff;
+      --text: #2c3540;
+      --muted: #7a8694;
+      --border: #dce2ea;
+      --accent: #6b8cae;
+      --accent-soft: #e2ebf4;
+      --accent-dark: #3b5875;
+      --prio-critical: #e57373;
+      --prio-high: #f0a160;
+      --prio-medium: #7bc48a;
+      --prio-low: #78a8dc;
+      --prio-none: #b0b8c4;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .app-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding-bottom: 96px;
+    }
+
+    /* Визуально отделённая верхняя панель */
+    .top-panel {
+      background: var(--header-bg);
+      padding: 10px 12px 12px;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(44, 53, 64, 0.05);
+      margin-bottom: 12px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .app-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .save-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: #16a34a;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .io-buttons {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .io-buttons button {
+      font-size: 12px;
+      padding: 5px 8px;
+      white-space: nowrap;
+      border-radius: 7px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    button:active {
+      background: #edf1f6;
+    }
+
+    .help-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .help-toggle {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .help-content {
+      margin-top: 8px;
+      padding-left: 18px;
+      color: var(--muted);
+    }
+
+    .help-content.hidden {
+      display: none;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .toolbar button {
+      font-size: 14px;
+      padding: 5px 10px;
+    }
+
+    .toolbar button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .search-box {
+      position: relative;
+      margin-bottom: 0;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 7px 34px 7px 11px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font: inherit;
+      font-size: 15px;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      padding: 2px 6px;
+    }
+
+    .list-area {
+      padding: 0 12px;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+      padding: 8px 10px;
+      background: var(--accent-soft);
+      border: 1px solid #c9d9ea;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    .breadcrumbs.hidden {
+      display: none;
+    }
+
+    .crumb-link {
+      color: var(--accent-dark);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .crumb-sep {
+      color: var(--muted);
+    }
+
+    .project-group {
+      margin-bottom: 14px;
+    }
+
+    .project-header {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin: 8px 4px 6px;
+    }
+
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .task-list .task-list {
+      padding-left: 18px;
+      border-left: 1px dashed #c8d2de;
+      margin-left: 11px;
+	  margin-top: 6px;
+    }
+
+    .task-item {
+      margin-bottom: 5px;
+    }
+
+    .task-row {
+      display: flex;
+	  flex-wrap: wrap;
+      align-items: flex-start;
+      gap: 9px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px 9px 10px;
+    }
+
+    .task-row:focus-within {
+      border-color: var(--accent);
+    }
+
+    /* Крупный кружочек зума / приоритета */
+    .zoom-dot-btn {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      border-radius: 50%;
+      margin-top: 2px;
+    }
+
+    .zoom-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: block;
+      background: var(--prio-none);
+      box-shadow: 0 0 0 3px rgba(176, 184, 196, 0.22);
+    }
+
+    .zoom-dot.prio-critical { background: var(--prio-critical); box-shadow: 0 0 0 3px rgba(229, 115, 115, 0.22); }
+    .zoom-dot.prio-high     { background: var(--prio-high);     box-shadow: 0 0 0 3px rgba(240, 161, 96, 0.22); }
+    .zoom-dot.prio-medium   { background: var(--prio-medium);   box-shadow: 0 0 0 3px rgba(123, 196, 138, 0.22); }
+    .zoom-dot.prio-low      { background: var(--prio-low);      box-shadow: 0 0 0 3px rgba(120, 168, 220, 0.22); }
+    .zoom-dot.prio-none     { background: var(--prio-none);     box-shadow: 0 0 0 3px rgba(176, 184, 196, 0.22); }
+
+    /* Квадратик выполнения */
+    .task-check {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      margin: 4px 0 0 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Многострочный текст задачи */
+    .task-text {
+      flex: 1;
+      min-width: 0;
+      min-height: 24px;
+      outline: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding-top: 2px;
+    }
+
+    .task-text:empty::before {
+      content: "Новая задача...";
+      color: #a3aebc;
+      pointer-events: none;
+    }
+
+    .task-row.completed .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Крупный треугольник сворачивания справа (в 2.5-3 раза больше прежнего) */
+    .toggle-children-btn {
+      flex-shrink: 0;
+      width: 34px;
+      height: 32px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: #64748b;
+      border-radius: 8px;
+      margin-top: -2px;
+    }
+
+    .toggle-children-btn svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+      fill: currentColor;
+      transition: transform 0.15s ease;
+    }
+
+    .toggle-children-btn.collapsed svg {
+      transform: rotate(-90deg);
+    }
+
+    .toggle-children-btn.invisible {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Кнопка «+» и кнопка «Домик» (в режиме зума) в самом низу списка */
+    .bottom-add-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bottom-home-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #c2d4e6;
+      box-shadow: 0 2px 8px rgba(59, 88, 117, 0.14);
+    }
+
+    .bottom-home-btn:active {
+      background: #d2e1f0;
+    }
+
+    .bottom-home-btn.hidden {
+      display: none;
+    }
+
+    .bottom-add-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      font-size: 28px;
+      font-weight: 400;
+      line-height: 1;
+      background: var(--accent);
+      color: #ffffff;
+      border: 1px solid #587899;
+      box-shadow: 0 3px 10px rgba(59, 88, 117, 0.24);
+    }
+
+    .bottom-add-btn:active {
+      background: var(--accent-dark);
+    }
+	
+	 .bottom-add-btn.hidden {
+      display: none;
+    }
+	
+	    /* Нижняя панель быстрого редактирования над клавиатурой */
+    .edit-toolbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 900;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      box-shadow: 0 -2px 10px rgba(44, 53, 64, 0.08);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 4px;
+      transition: opacity 0.12s ease;
+    }
+
+    .edit-toolbar.hidden {
+      display: none;
+    }
+
+    .edit-tool-btn {
+      width: 8mm;
+      height: 8mm;
+      min-width: 8mm;
+      min-height: 8mm;
+      padding: 0;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .edit-tool-btn:active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .edit-tool-btn svg {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+	
+	    /* Модальная шторка свойств задачи (кнопка М) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(31, 41, 55, 0.35);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-width: 720px;
+      max-height: 88vh;
+      overflow-y: auto;
+	  overscroll-behavior: contain;
+      background: #ffffff;
+      border-top-left-radius: 18px;
+      border-top-right-radius: 18px;
+      padding: 14px 16px 24px;
+      box-shadow: 0 -4px 20px rgba(31, 41, 55, 0.16);
+    }
+	
+	 body.modal-open {
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    body.modal-open .bottom-sheet {
+      touch-action: pan-y;
+    }
+	
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sheet-close-btn {
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #c2d4e6;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .sheet-group {
+      margin-bottom: 14px;
+    }
+
+    .sheet-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .sheet-input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font: inherit;
+      font-size: 15px;
+      background: #f8fafc;
+      color: var(--text);
+    }
+
+    .sheet-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .tag-input-row {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tag-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid #c2d4e6;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .tag-chip button {
+      border: none;
+      background: transparent;
+      padding: 0 2px;
+      font-size: 15px;
+      color: var(--accent-dark);
+      line-height: 1;
+    }
+
+    .tag-suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .tag-suggest-btn {
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+    }
+
+    .pill-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .pill-option {
+      justify-content: flex-start;
+      padding: 8px 10px;
+      font-size: 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      gap: 8px;
+    }
+
+    .pill-option.selected {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .dates-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .dates-left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Выпадающие фильтры проектов и тегов в верхней панели */
+    .filter-select {
+      font: inherit;
+      font-size: 13px;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--text);
+      max-width: 145px;
+    }
+
+    .filter-select.active-filter {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    /* Обёртка текста и мини-плашек проекта/тегов внутри строки задачи */
+    .task-main-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .task-meta-line {
+      flex-basis: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      padding: 0 2px;
+    }
+
+    .meta-badge-project {
+      font-size: 11px;
+      line-height: 1.2;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #e2ebf4;
+      color: #3b5875;
+      border: 1px solid #c5d6e8;
+      font-weight: 600;
+    }
+
+    .meta-badge-tag {
+      font-size: 11px;
+      line-height: 1.2;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #526071;
+      border: 1px solid #d8e0e8;
+    }
+
+    .meta-badge-due {
+      font-size: 11px;
+      line-height: 1.2;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #526071;
+      border: 1px solid #d8e0e8;
+      font-weight: 600;
+    }
+
+    .meta-badge-due.due-soon {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .meta-badge-due.due-overdue {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #fecaca;
+    }
+
+
+    /* Поле проекта с кнопкой очистки «×» в шторке */
+    .project-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .project-input-wrap .sheet-input {
+      padding-right: 34px;
+    }
+
+    .project-clear-btn {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 18px;
+      padding: 2px 6px;
+    }
+
+	    /* Свайп влево для безопасного удаления задачи */
+    .swipe-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+    }
+
+    .swipe-delete-bg {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 64px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .swipe-wrapper.swiping .swipe-delete-bg,
+    .swipe-wrapper.swiped-open .swipe-delete-bg {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .swipe-delete-btn {
+      width: 40px;
+      height: 40px;
+      border: none;
+      background: #e57373;
+      color: #ffffff;
+      padding: 0;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(229, 115, 115, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .swipe-delete-btn:active {
+      background: #d35d5d;
+      transform: scale(0.95);
+    }
+
+    .swipe-delete-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .swipe-wrapper .task-row {
+      position: relative;
+      z-index: 1;
+      transition: transform 0.2s ease, border-color 0.15s;
+      touch-action: pan-y;
+    }
+
+    .swipe-wrapper.swiping .task-row {
+      transition: none;
+    }
+
+    .swipe-wrapper.swiped-open .task-row {
+      transform: translateX(-64px);
+    }
+
+	
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="top-panel">
+      <header>
+        <div class="app-title">
+          <span>ТуДунька</span>
+          <span id="saveBadge" class="save-badge">Готово</span>
+        </div>
+        <div class="io-buttons">
+          <button id="exportBtn" title="Сохранить в файл">💾 В файл</button>
+          <button id="importBtn" title="Загрузить из файла">📂 Из файла</button>
+          <input type="file" id="importInput" accept=".json,application/json" hidden />
+        </div>
+      </header>
+
+      <div class="help-box">
+        <div id="helpToggle" class="help-toggle">
+          <span>Краткая справка по управлению</span>
+          <span id="helpArrow">▼ Показать</span>
+        </div>
+        <ul id="helpContent" class="help-content hidden">
+          <li><strong>Автосохранение:</strong> все изменения мгновенно сохраняются в память телефона.</li>
+          <li><strong>Кнопки «В файл» / «Из файла»:</strong> сохраняют базу в <code>tudunka_backup.json</code> и восстанавливают её.</li>
+          <li><strong>Цветной кружок слева:</strong> показывает приоритет и открывает ветку отдельно (зум).</li>
+          <li><strong>Треугольник справа:</strong> сворачивает и разворачивает вложенные задачи.</li>
+          <li><strong>Кнопка «+» внизу или Enter:</strong> добавляют новую задачу.</li>
+        </ul>
+      </div>
+
+      <div class="toolbar">
+        <button id="groupProjectsBtn">📁 По проектам</button>
+        <button id="expandAllBtn">Развернуть</button>
+        <button id="collapseAllBtn">Свернуть</button>
+        <select id="projectFilterSelect" class="filter-select" title="Фильтр по проекту">
+          <option value="">Все проекты</option>
+        </select>
+        <select id="tagFilterSelect" class="filter-select" title="Фильтр по тегу">
+          <option value="">Все теги</option>
+        </select>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Поиск по задачам, проектам, #тегам..." />
+        <button id="searchClearBtn" class="search-clear" title="Очистить поиск">×</button>
+      </div>
+    </div>
+
+    <div class="list-area">
+      <div id="breadcrumbs" class="breadcrumbs hidden"></div>
+
+      <main id="taskContainer"></main>
+
+      <div class="bottom-add-wrap">
+        <button id="bottomAddBtn" class="bottom-add-btn" title="Добавить задачу">+</button>
+        <button id="bottomHomeBtn" class="bottom-home-btn hidden" title="Вернуться во все задачи">🏠</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Нижняя панель инструментов при фокусе на задаче -->
+  <div id="editToolbar" class="edit-toolbar hidden" role="toolbar" aria-label="Панель редактирования задачи">
+    <button type="button" id="btnOutdent" class="edit-tool-btn" title="Сделать корневой (на уровень выше)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="5" x2="4" y2="19"/>
+        <polyline points="13 8 8 12 13 16"/>
+        <line x1="8" y1="12" x2="20" y2="12"/>
+      </svg>
+    </button>
+
+    <button type="button" id="btnIndent" class="edit-tool-btn" title="Сделать дочерней">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="20" y1="5" x2="20" y2="19"/>
+        <polyline points="11 8 16 12 11 16"/>
+        <line x1="4" y1="12" x2="16" y2="12"/>
+      </svg>
+    </button>
+
+    <button type="button" id="btnMoveUp" class="edit-tool-btn" title="Переместить выше">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 15 12 9 18 15"/>
+      </svg>
+    </button>
+
+    <button type="button" id="btnMoveDown" class="edit-tool-btn" title="Переместить ниже">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    </button>
+
+    <button type="button" id="btnNewLine" class="edit-tool-btn" title="Новая строка в задаче">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"/>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+      </svg>
+    </button>
+
+    <button type="button" id="btnTaskMenu" class="edit-tool-btn" title="Дополнительное меню задачи">М</button>
+
+    <button type="button" id="btnHideKeyboard" class="edit-tool-btn" title="Скрыть клавиатуру">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="12" rx="2"/>
+        <line x1="6" y1="8" x2="6.01" y2="8"/>
+        <line x1="10" y1="8" x2="10.01" y2="8"/>
+        <line x1="14" y1="8" x2="14.01" y2="8"/>
+        <line x1="18" y1="8" x2="18.01" y2="8"/>
+        <line x1="8" y1="12" x2="16" y2="12"/>
+        <polyline points="9 19 12 22 15 19"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Выдвижная панель свойств задачи (кнопка М) -->
+  <div id="taskMenuBackdrop" class="modal-backdrop hidden">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTaskTitle">
+      <div class="sheet-header">
+        <div id="sheetTaskTitle" class="sheet-title">Свойства задачи</div>
+        <button type="button" id="sheetCloseBtn" class="sheet-close-btn">Готово</button>
+      </div>
+
+      <div class="sheet-group">
+        <span class="sheet-label">Статус</span>
+        <div id="sheetStatusGrid" class="pill-grid"></div>
+      </div>
+
+      <div class="sheet-group">
+        <span class="sheet-label">Приоритет</span>
+        <div id="sheetPriorityGrid" class="pill-grid"></div>
+      </div>
+
+      <div class="sheet-group">
+        <div class="dates-grid">
+          <div class="dates-left-col">
+            <div>
+              <label class="sheet-label" for="sheetCreatedAt">Дата создания</label>
+              <input type="date" id="sheetCreatedAt" class="sheet-input" />
+            </div>
+            <div>
+              <label class="sheet-label" for="sheetDueDate">Срок окончания</label>
+              <input type="date" id="sheetDueDate" class="sheet-input" />
+            </div>
+          </div>
+          <div></div>
+        </div>
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="sheetProjectInput">Проект</label>
+        <div class="project-input-wrap">
+          <input type="text" id="sheetProjectInput" class="sheet-input" placeholder="Введите или выберите проект..." />
+          <button type="button" id="sheetClearProjectBtn" class="project-clear-btn" title="Очистить проект">×</button>
+        </div>
+        <div id="sheetProjectSuggestions" class="tag-suggestions"></div>
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="sheetTagInput">Теги</label>
+        <div class="tag-input-row">
+          <input type="text" id="sheetTagInput" class="sheet-input" placeholder="Новый тег (без #)..." />
+          <button type="button" id="sheetAddTagBtn">+</button>
+        </div>
+        <div id="sheetTagChips" class="tag-chips"></div>
+        <div id="sheetTagSuggestions" class="tag-suggestions"></div>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    const STORAGE_KEY = "tudunka_tasks_v1";
+
+    let treeData = [];
+    let zoomedTaskId = null;
+    let groupByProjects = false;
+    let searchQuery = "";
+	let activeTaskId = null;
+	let selectedProjectFilter = "";
+    let selectedTagFilter = "";	
+	
+    function generateId() {
+      return "t_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function normalizeTask(raw) {
+      const status = raw.status || (raw.completed ? "Выполнено" : "Сделать");
+      return {
+        id: raw.id || generateId(),
+        text: typeof raw.text === "string" ? raw.text : "",
+        completed: Boolean(raw.completed || status === "Выполнено"),
+        status: status,
+        priority: raw.priority || "Без приоритета",
+        project: raw.project || "",
+        tags: Array.isArray(raw.tags) ? raw.tags : [],
+        createdAt: raw.createdAt || new Date().toISOString().slice(0, 10),
+        dueDate: raw.dueDate || "",
+        collapsed: Boolean(raw.collapsed),
+        children: Array.isArray(raw.children) ? raw.children.map(normalizeTask) : []
+      };
+    }
+
+
+    function loadData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            treeData = parsed.map(normalizeTask);
+            return;
+          }
+        }
+      } catch (e) {
+        console.error("Ошибка загрузки:", e);
+      }
+      treeData = [
+        normalizeTask({
+          text: "Добро пожаловать в обновлённую ТуДуньку!",
+          priority: "Средний",
+          children: [
+            normalizeTask({ text: "Нажмите на цветной кружок слева, чтобы открыть ветку (зум)", priority: "Высокий" }),
+            normalizeTask({ text: "Нажмите «+» внизу или Enter, чтобы создать новую задачу", priority: "Низкий" })
+          ]
+        })
+      ];
+    }
+
+    let saveTimer = null;
+    function saveData() {
+      const badge = document.getElementById("saveBadge");
+      badge.textContent = "Сохранение...";
+      clearTimeout(saveTimer);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
+        saveTimer = setTimeout(() => {
+          badge.textContent = "Готово";
+        }, 250);
+      } catch (e) {
+        badge.textContent = "Ошибка памяти";
+      }
+    }
+
+    function findTaskAndParent(nodes, id, parent = null) {
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodes[i].id === id) {
+          return { task: nodes[i], parent, list: nodes, index: i };
+        }
+        const found = findTaskAndParent(nodes[i].children, id, nodes[i]);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function getZoomPath(nodes, targetId, path = []) {
+      for (const node of nodes) {
+        const nextPath = [...path, node];
+        if (node.id === targetId) return nextPath;
+        const found = getZoomPath(node.children, targetId, nextPath);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function getPriorityClass(priority) {
+      const p = (priority || "").toLowerCase();
+      if (p.includes("крит")) return "prio-critical";
+      if (p.includes("высок")) return "prio-high";
+      if (p.includes("средн")) return "prio-medium";
+      if (p.includes("низк")) return "prio-low";
+      return "prio-none";
+    }
+
+    function getDueDaysInfo(dueDateStr, isCompleted) {
+      if (!dueDateStr) return null;
+      const parts = dueDateStr.split("-");
+      if (parts.length !== 3) return null;
+
+      const due = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const diffDays = Math.round((due - today) / (1000 * 60 * 60 * 24));
+
+      let text = "";
+      let cls = "meta-badge-due";
+
+      if (diffDays === 0) {
+        text = "⏳ Сегодня";
+        if (!isCompleted) cls += " due-soon";
+      } else if (diffDays === 1) {
+        text = "⏳ 1 дн.";
+        if (!isCompleted) cls += " due-soon";
+      } else if (diffDays > 1) {
+        text = `⏳ ${diffDays} дн.`;
+      } else {
+        text = `⏳ ${diffDays} дн.`;
+        if (!isCompleted) cls += " due-overdue";
+      }
+
+      return { text, cls };
+    }
+
+
+    function isAnyFilterActive() {
+      return Boolean(searchQuery || selectedProjectFilter || selectedTagFilter);
+    }
+
+    function matchesFilters(task) {
+      if (selectedProjectFilter) {
+        if ((task.project || "").trim() !== selectedProjectFilter) return false;
+      }
+      if (selectedTagFilter) {
+        if (!Array.isArray(task.tags) || !task.tags.includes(selectedTagFilter)) return false;
+      }
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const inText = task.text.toLowerCase().includes(q);
+        const inProject = (task.project || "").toLowerCase().includes(q);
+        const inTags = (task.tags || []).some(t => ("#" + t.toLowerCase()).includes(q));
+        if (!inText && !inProject && !inTags) return false;
+      }
+      return true;
+    }
+
+    function filterTree(nodes) {
+      if (!isAnyFilterActive()) return nodes;
+      const result = [];
+      for (const node of nodes) {
+        const filteredChildren = filterTree(node.children);
+        if (matchesFilters(node) || filteredChildren.length > 0) {
+          result.push({
+            ...node,
+            _filteredChildren: filteredChildren
+          });
+        }
+      }
+      return result;
+    }
+    
+	function renderBreadcrumbs() {
+      const box = document.getElementById("breadcrumbs");
+      if (!zoomedTaskId) {
+        document.getElementById("bottomHomeBtn").classList.add("hidden");
+		box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+
+      const path = getZoomPath(treeData, zoomedTaskId);
+      if (!path) {
+        zoomedTaskId = null;
+        box.classList.add("hidden");
+        return;
+      }
+
+      box.classList.remove("hidden");
+	  document.getElementById("bottomHomeBtn").classList.remove("hidden");
+      box.innerHTML = "";
+
+      const rootLink = document.createElement("span");
+      rootLink.className = "crumb-link";
+      rootLink.textContent = "🏠 Все задачи";
+      rootLink.onclick = () => {
+        zoomedTaskId = null;
+        render();
+      };
+      box.appendChild(rootLink);
+
+      path.forEach((node, idx) => {
+        const sep = document.createElement("span");
+        sep.className = "crumb-sep";
+        sep.textContent = "›";
+        box.appendChild(sep);
+
+        const label = (node.text.split("\n")[0] || "Без названия").slice(0, 28);
+        if (idx < path.length - 1) {
+          const link = document.createElement("span");
+          link.className = "crumb-link";
+          link.textContent = label;
+          link.onclick = () => {
+            zoomedTaskId = node.id;
+            render();
+          };
+          box.appendChild(link);
+        } else {
+          const current = document.createElement("strong");
+          current.textContent = label;
+          box.appendChild(current);
+        }
+      });
+    }
+
+    function createTaskElement(node) {
+      const realFound = findTaskAndParent(treeData, node.id);
+      const realTask = realFound ? realFound.task : node;
+      const childrenToRender = node._filteredChildren || realTask.children || [];
+      const hasChildren = childrenToRender.length > 0;
+      const isCollapsed = realTask.collapsed && !isAnyFilterActive();
+
+      const li = document.createElement("li");
+      li.className = "task-item";
+      li.dataset.id = realTask.id;
+
+      const row = document.createElement("div");
+      row.className = "task-row" + (realTask.completed ? " completed" : "");
+
+      // 1. Слева: кружочек зума с цветом приоритета
+      const zoomBtn = document.createElement("button");
+      zoomBtn.type = "button";
+      zoomBtn.className = "zoom-dot-btn";
+      zoomBtn.title = "Открыть ветку (Приоритет: " + realTask.priority + ")";
+      const dot = document.createElement("span");
+      dot.className = "zoom-dot " + getPriorityClass(realTask.priority);
+      zoomBtn.appendChild(dot);
+      zoomBtn.onclick = () => {
+        zoomedTaskId = realTask.id;
+        render();
+      };
+
+      // 2. Квадратик отметки выполнения
+      const check = document.createElement("input");
+      check.type = "checkbox";
+      check.className = "task-check";
+      check.checked = realTask.completed;
+      check.onchange = () => {
+        realTask.completed = check.checked;
+        realTask.status = check.checked ? "Выполнено" : "Сделать";
+        row.classList.toggle("completed", realTask.completed);
+
+        const dueBadge = row.querySelector(".meta-badge-due");
+        if (dueBadge) {
+          const updatedDue = getDueDaysInfo(realTask.dueDate, realTask.completed);
+          if (updatedDue) dueBadge.className = updatedDue.cls;
+        }
+
+        saveData();
+      };
+     
+
+// 3. Центральная колонка: многострочный текст + компактная плашка проекта и тегов
+      const mainCol = document.createElement("div");
+      mainCol.className = "task-main-col";
+
+      const textEl = document.createElement("div");
+      textEl.className = "task-text";
+      textEl.contentEditable = "true";
+      textEl.textContent = realTask.text;
+
+      textEl.oninput = () => {
+        realTask.text = textEl.innerText;
+        saveData();
+      };
+
+      textEl.onkeydown = (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          addSiblingTaskAfter(realTask.id);
+        }
+      };
+
+      textEl.onfocus = () => {
+        activeTaskId = realTask.id;
+        showEditToolbar();
+      };
+
+      textEl.onblur = () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          if (!active || !active.classList.contains("task-text")) {
+            activeTaskId = null;
+            hideEditToolbar();
+          }
+        }, 80);
+      };
+
+      mainCol.appendChild(textEl);
+
+      const hasProject = Boolean((realTask.project || "").trim());
+      const hasTags = Array.isArray(realTask.tags) && realTask.tags.length > 0;
+      const dueInfo = getDueDaysInfo(realTask.dueDate, realTask.completed);
+      if (hasProject || hasTags || dueInfo) {
+        const metaLine = document.createElement("div");
+        metaLine.className = "task-meta-line";
+
+		if (dueInfo) {
+          const dueBadge = document.createElement("span");
+          dueBadge.className = dueInfo.cls;
+          dueBadge.textContent = dueInfo.text;
+          metaLine.appendChild(dueBadge);
+        }
+
+        if (hasProject) {
+          const projBadge = document.createElement("span");
+          projBadge.className = "meta-badge-project";
+          projBadge.textContent = "📁 " + realTask.project.trim();
+          metaLine.appendChild(projBadge);
+        }
+
+        if (hasTags) {
+          realTask.tags.forEach(tag => {
+            const tagBadge = document.createElement("span");
+            tagBadge.className = "meta-badge-tag";
+            tagBadge.textContent = "#" + tag;
+            metaLine.appendChild(tagBadge);
+          });
+        }
+
+        row.appendChild(metaLine);
+      }
+
+
+      // 4. Справа: крупный SVG-треугольник сворачивания/разворачивания
+      const toggleBtn = document.createElement("button");
+      toggleBtn.type = "button";
+      toggleBtn.className = "toggle-children-btn" + (hasChildren ? "" : " invisible") + (isCollapsed ? " collapsed" : "");
+      toggleBtn.title = isCollapsed ? "Развернуть" : "Свернуть";
+      toggleBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="5,8 19,8 12,18"/></svg>';
+      toggleBtn.onclick = () => {
+        realTask.collapsed = !realTask.collapsed;
+        saveData();
+        render();
+      };
+
+      row.appendChild(zoomBtn);
+      row.appendChild(check);
+      row.appendChild(mainCol);
+      row.appendChild(toggleBtn);
+            // Обёртка для свайпа влево и кнопки корзины
+      const swipeWrap = document.createElement("div");
+      swipeWrap.className = "swipe-wrapper";
+
+      const deleteBg = document.createElement("div");
+      deleteBg.className = "swipe-delete-bg";
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "swipe-delete-btn";
+      deleteBtn.title = "Удалить задачу";
+      deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+      deleteBtn.onpointerdown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        deleteTaskById(realTask.id);
+      };
+
+      deleteBg.appendChild(deleteBtn);
+      swipeWrap.appendChild(deleteBg);
+      swipeWrap.appendChild(row);
+      li.appendChild(swipeWrap);
+
+      attachSwipeHandlers(swipeWrap, row);
+
+
+      if (hasChildren && !isCollapsed) {
+        const subUl = document.createElement("ul");
+        subUl.className = "task-list";
+        childrenToRender.forEach(child => {
+          subUl.appendChild(createTaskElement(child));
+        });
+        li.appendChild(subUl);
+      }
+
+      return li;
+    }
+
+    function render() {
+      renderBreadcrumbs();
+      const container = document.getElementById("taskContainer");
+      container.innerHTML = "";
+
+      let rootNodes = treeData;
+      if (zoomedTaskId) {
+        const found = findTaskAndParent(treeData, zoomedTaskId);
+        if (found) {
+          rootNodes = found.task.children;
+        }
+      }
+
+      updateTopFilterDropdowns();
+      const visibleNodes = filterTree(rootNodes);
+	
+      const addBtn = document.getElementById("bottomAddBtn");
+      if (isAnyFilterActive()) {
+        addBtn.classList.add("hidden");
+      } else {
+        addBtn.classList.remove("hidden");
+      }
+
+	
+      if (groupByProjects && !zoomedTaskId) {
+        const groups = new Map();
+        visibleNodes.forEach(node => {
+          const proj = (node.project || "").trim() || "Без проекта";
+          if (!groups.has(proj)) groups.set(proj, []);
+          groups.get(proj).push(node);
+        });
+
+        groups.forEach((nodes, projName) => {
+          const groupDiv = document.createElement("div");
+          groupDiv.className = "project-group";
+
+          const header = document.createElement("div");
+          header.className = "project-header";
+          header.textContent = "📁 " + projName;
+          groupDiv.appendChild(header);
+
+          const ul = document.createElement("ul");
+          ul.className = "task-list";
+          nodes.forEach(n => ul.appendChild(createTaskElement(n)));
+          groupDiv.appendChild(ul);
+          container.appendChild(groupDiv);
+        });
+      } else {
+        const ul = document.createElement("ul");
+        ul.className = "task-list";
+        visibleNodes.forEach(n => ul.appendChild(createTaskElement(n)));
+        container.appendChild(ul);
+      }
+    }
+
+    function scrollTaskAboveKeyboard(el) {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vvHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      const toolbarHeight = editToolbar && !editToolbar.classList.contains("hidden")
+        ? editToolbar.offsetHeight
+        : 0;
+      const safeBottom = vvHeight - toolbarHeight - 20;
+
+      if (rect.bottom > safeBottom) {
+        window.scrollBy({ top: rect.bottom - safeBottom, behavior: "smooth" });
+      } else if (rect.top < 12) {
+        window.scrollBy({ top: rect.top - 12, behavior: "smooth" });
+      }
+    }
+
+    function focusTaskById(id) {
+      const el = document.querySelector(`.task-item[data-id="${id}"] .task-row .task-text`);
+      if (!el) return;
+
+      el.focus({ preventScroll: true });
+
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      range.collapse(false);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+
+      // Первая быстрая корректировка (если клавиатура уже открыта)
+      setTimeout(() => scrollTaskAboveKeyboard(el), 90);
+      // Вторая корректировка после полного выезда виртуальной клавиатуры на Android
+      setTimeout(() => scrollTaskAboveKeyboard(el), 340);
+    }
+
+
+
+    function addRootTask() {
+      const newTask = normalizeTask({ text: "" });
+      if (zoomedTaskId) {
+        const found = findTaskAndParent(treeData, zoomedTaskId);
+        if (found) {
+          found.task.children.push(newTask);
+        } else {
+          treeData.push(newTask);
+        }
+      } else {
+        treeData.push(newTask);
+      }
+      saveData();
+      render();
+      focusTaskById(newTask.id);
+    }
+
+    function addSiblingTaskAfter(targetId) {
+      const found = findTaskAndParent(treeData, targetId);
+      if (!found) return;
+      const newTask = normalizeTask({
+        text: "",
+        project: found.task.project || ""
+      });
+      found.list.splice(found.index + 1, 0, newTask);
+      saveData();
+      render();
+      focusTaskById(newTask.id);
+    }
+
+    function setAllCollapsed(nodes, state) {
+      for (const n of nodes) {
+        n.collapsed = state;
+        if (n.children.length > 0) setAllCollapsed(n.children, state);
+      }
+    }
+
+    // Инициализация событий
+    document.getElementById("bottomAddBtn").onclick = addRootTask;
+	
+	document.getElementById("bottomHomeBtn").onclick = () => {
+      zoomedTaskId = null;
+      render();
+    };
+	
+    document.getElementById("helpToggle").onclick = () => {
+      const content = document.getElementById("helpContent");
+      const arrow = document.getElementById("helpArrow");
+      const isHidden = content.classList.toggle("hidden");
+      arrow.textContent = isHidden ? "▼ Показать" : "▲ Скрыть";
+    };
+
+    document.getElementById("groupProjectsBtn").onclick = function () {
+      groupByProjects = !groupByProjects;
+      this.classList.toggle("active", groupByProjects);
+      render();
+    };
+
+    document.getElementById("expandAllBtn").onclick = () => {
+      setAllCollapsed(treeData, false);
+      saveData();
+      render();
+    };
+
+    document.getElementById("collapseAllBtn").onclick = () => {
+      setAllCollapsed(treeData, true);
+      saveData();
+      render();
+    };
+
+    const searchInput = document.getElementById("searchInput");
+    searchInput.oninput = () => {
+      searchQuery = searchInput.value.trim();
+      render();
+    };
+
+    document.getElementById("searchClearBtn").onclick = () => {
+      searchInput.value = "";
+      searchQuery = "";
+      render();
+    };
+
+    // Экспорт и импорт JSON
+    document.getElementById("exportBtn").onclick = () => {
+      const blob = new Blob([JSON.stringify(treeData, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tudunka_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById("importBtn").onclick = () => {
+      document.getElementById("importInput").click();
+    };
+
+    document.getElementById("importInput").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed)) {
+            treeData = parsed.map(normalizeTask);
+            zoomedTaskId = null;
+            saveData();
+            render();
+          } else {
+            alert("Неверный формат файла резервной копии.");
+          }
+        } catch (err) {
+          alert("Не удалось прочитать JSON-файл.");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    };
+
+    // --- Логика нижней панели быстрого редактирования ---
+    const editToolbar = document.getElementById("editToolbar");
+
+    function updateToolbarPosition() {
+      if (editToolbar.classList.contains("hidden")) return;
+      if (window.visualViewport) {
+        const vv = window.visualViewport;
+        const offsetBottom = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        editToolbar.style.bottom = offsetBottom + "px";
+      } else {
+        editToolbar.style.bottom = "0px";
+      }
+    }
+
+    function showEditToolbar() {
+       editToolbar.classList.remove("hidden");
+      document.querySelector(".app-container").style.paddingBottom = "180px";
+      updateToolbarPosition();
+    }
+
+    function hideEditToolbar() {
+      editToolbar.classList.add("hidden");
+      editToolbar.style.bottom = "0px";
+      document.querySelector(".app-container").style.paddingBottom = "96px";
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", updateToolbarPosition);
+      window.visualViewport.addEventListener("scroll", updateToolbarPosition);
+    }
+
+    // Сделать задачу дочерней (→|)
+    function indentActiveTask() {
+      if (!activeTaskId) return;
+      const found = findTaskAndParent(treeData, activeTaskId);
+      if (!found || found.index === 0) return;
+
+      const prevSibling = found.list[found.index - 1];
+      found.list.splice(found.index, 1);
+      prevSibling.children.push(found.task);
+      prevSibling.collapsed = false;
+
+      saveData();
+      render();
+      focusTaskById(activeTaskId);
+    }
+
+    // Сделать задачу на уровень выше / корневой (|←)
+    function outdentActiveTask() {
+      if (!activeTaskId) return;
+      const found = findTaskAndParent(treeData, activeTaskId);
+      if (!found || !found.parent) return;
+      // В режиме зума не выносим задачу выше открытой ветки
+      if (zoomedTaskId && found.parent.id === zoomedTaskId) return;
+
+      const parentFound = findTaskAndParent(treeData, found.parent.id);
+      if (!parentFound) return;
+
+      found.list.splice(found.index, 1);
+      parentFound.list.splice(parentFound.index + 1, 0, found.task);
+
+      saveData();
+      render();
+      focusTaskById(activeTaskId);
+    }
+
+    // Переместить задачу выше (↑) или ниже (↓)
+    function moveActiveTask(direction) {
+      if (!activeTaskId) return;
+      const found = findTaskAndParent(treeData, activeTaskId);
+      if (!found) return;
+
+      const newIndex = found.index + direction;
+      if (newIndex < 0 || newIndex >= found.list.length) return;
+
+      const [moved] = found.list.splice(found.index, 1);
+      found.list.splice(newIndex, 0, moved);
+
+      saveData();
+      render();
+      focusTaskById(activeTaskId);
+    }
+
+    // Вставить новую строку в текущей позиции курсора (карандашик)
+        // Вставить новую строку в текущей позиции курсора (карандашик)
+    function insertNewLineInActiveTask() {
+      if (!activeTaskId) return;
+      const el = document.querySelector(`.task-item[data-id="${activeTaskId}"] .task-row .task-text`);
+      if (!el) return;
+
+      el.focus({ preventScroll: true });
+      const sel = window.getSelection();
+      if (!sel || sel.rangeCount === 0) return;
+
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+
+      // Проверяем, находится ли курсор в самом конце текста задачи
+      const postRange = range.cloneRange();
+      postRange.selectNodeContents(el);
+      postRange.setStart(range.endContainer, range.endOffset);
+      const isAtEnd = postRange.toString().length === 0;
+
+      const firstBreak = document.createTextNode("\n");
+      range.insertNode(firstBreak);
+
+      if (isAtEnd) {
+        // В конце contenteditable браузеру нужен второй \n, чтобы сразу отобразить пустую строку
+        const trailingBreak = document.createTextNode("\n");
+        firstBreak.parentNode.insertBefore(trailingBreak, firstBreak.nextSibling);
+      }
+
+      range.setStartAfter(firstBreak);
+      range.setEndAfter(firstBreak);
+      sel.removeAllRanges();
+      sel.addRange(range);
+
+      const found = findTaskAndParent(treeData, activeTaskId);
+      if (found) {
+        found.task.text = el.innerText.replace(/\n$/, "");
+        saveData();
+      }
+      focusTaskById(activeTaskId);
+    }
+
+    // Скрыть клавиатуру и снять фокус
+    function blurActiveTask() {
+      const active = document.activeElement;
+      if (active && typeof active.blur === "function") {
+        active.blur();
+      }
+      activeTaskId = null;
+      hideEditToolbar();
+    }
+
+    function bindToolbarAction(btnId, handler) {
+      const btn = document.getElementById(btnId);
+      btn.onpointerdown = (e) => {
+        e.preventDefault();
+        handler();
+      };
+    }
+
+    bindToolbarAction("btnOutdent", outdentActiveTask);
+    bindToolbarAction("btnIndent", indentActiveTask);
+    bindToolbarAction("btnMoveUp", () => moveActiveTask(-1));
+    bindToolbarAction("btnMoveDown", () => moveActiveTask(1));
+    bindToolbarAction("btnNewLine", insertNewLineInActiveTask);
+    bindToolbarAction("btnHideKeyboard", blurActiveTask);
+
+    bindToolbarAction("btnTaskMenu", openTaskMenu);
+
+	    // --- Логика выдвижной шторки свойств задачи (кнопка М) ---
+    let menuTaskId = null;
+
+    const TASK_STATUSES = ["Сделать", "В процессе", "Отложено", "Выполнено"];
+    const TASK_PRIORITIES = [
+      { label: "Критический", cls: "prio-critical" },
+      { label: "Высокий", cls: "prio-high" },
+      { label: "Средний", cls: "prio-medium" },
+      { label: "Низкий", cls: "prio-low" },
+      { label: "Без приоритета", cls: "prio-none" }
+    ];
+
+    function collectProjectsAndTags(nodes, projectsSet = new Set(), tagsSet = new Set()) {
+      for (const n of nodes) {
+        if (n.project && n.project.trim()) projectsSet.add(n.project.trim());
+        if (Array.isArray(n.tags)) {
+          n.tags.forEach(t => { if (t && t.trim()) tagsSet.add(t.trim()); });
+        }
+        if (n.children && n.children.length > 0) {
+          collectProjectsAndTags(n.children, projectsSet, tagsSet);
+        }
+      }
+      return { projects: Array.from(projectsSet).sort(), tags: Array.from(tagsSet).sort() };
+    }
+
+    function openTaskMenu() {
+      if (!activeTaskId) return;
+      const targetId = activeTaskId;
+      blurActiveTask();
+      menuTaskId = targetId;
+
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (!found) return;
+      const task = found.task;
+
+      const firstLine = (task.text.split("\n")[0] || "Без названия").trim();
+      document.getElementById("sheetTaskTitle").textContent = firstLine;
+
+      document.getElementById("sheetProjectInput").value = task.project || "";
+      renderSheetProjectSuggestions(task);
+	  
+      document.getElementById("sheetCreatedAt").value = task.createdAt || "";
+      document.getElementById("sheetDueDate").value = task.dueDate || "";
+
+      renderSheetTags(task);
+      renderSheetStatuses(task);
+      renderSheetPriorities(task);
+
+      document.getElementById("taskMenuBackdrop").classList.remove("hidden");
+	  document.body.classList.add("modal-open");
+    }
+
+    function closeTaskMenu() {
+      document.body.classList.remove("modal-open");
+	  document.getElementById("taskMenuBackdrop").classList.add("hidden");
+      menuTaskId = null;
+      render();
+    }
+
+	    function renderSheetTags(task) {
+      const chipsBox = document.getElementById("sheetTagChips");
+      const suggestBox = document.getElementById("sheetTagSuggestions");
+      chipsBox.innerHTML = "";
+      suggestBox.innerHTML = "";
+
+      (task.tags || []).forEach((tag, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "tag-chip";
+        chip.textContent = "#" + tag;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "×";
+        delBtn.title = "Удалить тег";
+        delBtn.onclick = () => {
+          task.tags.splice(idx, 1);
+          saveData();
+          renderSheetTags(task);
+        };
+
+        chip.appendChild(delBtn);
+        chipsBox.appendChild(chip);
+      });
+
+      const { tags: allTags } = collectProjectsAndTags(treeData);
+      const unusedTags = allTags.filter(t => !(task.tags || []).includes(t));
+      unusedTags.forEach(tag => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tag-suggest-btn";
+        btn.textContent = "+ #" + tag;
+        btn.onclick = () => {
+          if (!Array.isArray(task.tags)) task.tags = [];
+          task.tags.push(tag);
+          saveData();
+          renderSheetTags(task);
+        };
+        suggestBox.appendChild(btn);
+      });
+    }
+
+    function addTagFromInput() {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (!found) return;
+      const input = document.getElementById("sheetTagInput");
+      const raw = input.value.trim().replace(/^#+/, "");
+      if (!raw) return;
+
+      if (!Array.isArray(found.task.tags)) found.task.tags = [];
+      if (!found.task.tags.includes(raw)) {
+        found.task.tags.push(raw);
+        saveData();
+        renderSheetTags(found.task);
+      }
+      input.value = "";
+    }
+
+    function renderSheetStatuses(task) {
+      const grid = document.getElementById("sheetStatusGrid");
+      grid.innerHTML = "";
+      TASK_STATUSES.forEach(st => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-option" + (task.status === st ? " selected" : "");
+        btn.textContent = st;
+        btn.onclick = () => {
+          task.status = st;
+          task.completed = (st === "Выполнено");
+          saveData();
+          renderSheetStatuses(task);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderSheetPriorities(task) {
+      const grid = document.getElementById("sheetPriorityGrid");
+      grid.innerHTML = "";
+      TASK_PRIORITIES.forEach(item => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-option" + (task.priority === item.label ? " selected" : "");
+
+        const dot = document.createElement("span");
+        dot.className = "zoom-dot " + item.cls;
+        btn.appendChild(dot);
+
+        const label = document.createElement("span");
+        label.textContent = item.label;
+        btn.appendChild(label);
+
+        btn.onclick = () => {
+          task.priority = item.label;
+          saveData();
+          renderSheetPriorities(task);
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    // Обработчики полей выдвижной шторки
+    document.getElementById("sheetCloseBtn").onclick = closeTaskMenu;
+
+    document.getElementById("taskMenuBackdrop").onclick = (e) => {
+      if (e.target.id === "taskMenuBackdrop") {
+        closeTaskMenu();
+      }
+    };
+
+    document.getElementById("sheetProjectInput").oninput = (e) => {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (found) {
+        found.task.project = e.target.value;
+        saveData();
+      }
+    };
+
+    document.getElementById("sheetAddTagBtn").onclick = addTagFromInput;
+    document.getElementById("sheetTagInput").onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addTagFromInput();
+      }
+    };
+
+    document.getElementById("sheetCreatedAt").onchange = (e) => {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (found) {
+        found.task.createdAt = e.target.value;
+        saveData();
+      }
+    };
+
+    document.getElementById("sheetDueDate").onchange = (e) => {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (found) {
+        found.task.dueDate = e.target.value;
+        saveData();
+      }
+    };
+
+    // --- Обновление выпадающих фильтров в верхней панели и подсказок проектов ---
+    function updateTopFilterDropdowns() {
+      const { projects, tags } = collectProjectsAndTags(treeData);
+
+      const projSelect = document.getElementById("projectFilterSelect");
+      const prevProj = selectedProjectFilter;
+      projSelect.innerHTML = '<option value="">Все проекты</option>';
+      projects.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p;
+        opt.textContent = "📁 " + p;
+        projSelect.appendChild(opt);
+      });
+      projSelect.value = projects.includes(prevProj) ? prevProj : "";
+      selectedProjectFilter = projSelect.value;
+      projSelect.classList.toggle("active-filter", Boolean(selectedProjectFilter));
+
+      const tagSelect = document.getElementById("tagFilterSelect");
+      const prevTag = selectedTagFilter;
+      tagSelect.innerHTML = '<option value="">Все теги</option>';
+      tags.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = "#" + t;
+        tagSelect.appendChild(opt);
+      });
+      tagSelect.value = tags.includes(prevTag) ? prevTag : "";
+      selectedTagFilter = tagSelect.value;
+      tagSelect.classList.toggle("active-filter", Boolean(selectedTagFilter));
+    }
+
+    function renderSheetProjectSuggestions(task) {
+      const box = document.getElementById("sheetProjectSuggestions");
+      box.innerHTML = "";
+      const { projects } = collectProjectsAndTags(treeData);
+      const current = (task.project || "").trim();
+
+      projects.filter(p => p !== current).forEach(proj => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tag-suggest-btn";
+        btn.textContent = "📁 " + proj;
+        btn.onclick = () => {
+          task.project = proj;
+          document.getElementById("sheetProjectInput").value = proj;
+          saveData();
+          renderSheetProjectSuggestions(task);
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    document.getElementById("projectFilterSelect").onchange = (e) => {
+      selectedProjectFilter = e.target.value;
+      render();
+    };
+
+    document.getElementById("tagFilterSelect").onchange = (e) => {
+      selectedTagFilter = e.target.value;
+      render();
+    };
+
+    document.getElementById("sheetClearProjectBtn").onclick = () => {
+      if (!menuTaskId) return;
+      const found = findTaskAndParent(treeData, menuTaskId);
+      if (found) {
+        found.task.project = "";
+        document.getElementById("sheetProjectInput").value = "";
+        saveData();
+        renderSheetProjectSuggestions(found.task);
+      }
+    };
+
+    // --- Логика свайпа влево и безопасного удаления задачи ---
+    let openedSwipeWrap = null;
+
+    function closeOpenedSwipe(exceptWrap = null) {
+      if (openedSwipeWrap && openedSwipeWrap !== exceptWrap) {
+        openedSwipeWrap.classList.remove("swiped-open", "swiping");
+        const prevRow = openedSwipeWrap.querySelector(".task-row");
+        if (prevRow) prevRow.style.transform = "";
+        openedSwipeWrap = null;
+      }
+    }
+
+    function attachSwipeHandlers(swipeWrap, row) {
+      let startX = 0;
+      let startY = 0;
+      let currentDx = 0;
+      let isHorizontalSwipe = false;
+
+      row.addEventListener("touchstart", (e) => {
+        if (e.touches.length !== 1) return;
+        closeOpenedSwipe(swipeWrap);
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        currentDx = swipeWrap.classList.contains("swiped-open") ? -64 : 0;
+        isHorizontalSwipe = false;
+      }, { passive: true });
+
+      row.addEventListener("touchmove", (e) => {
+        if (e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - startX;
+        const dy = e.touches[0].clientY - startY;
+
+        if (!isHorizontalSwipe) {
+          if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            isHorizontalSwipe = true;
+            swipeWrap.classList.add("swiping");
+			blurActiveTask();
+          } else if (Math.abs(dy) > 12) {
+            return;
+          } else {
+            return;
+          }
+        }
+
+        const baseOffset = swipeWrap.classList.contains("swiped-open") ? -64 : 0;
+        currentDx = Math.max(-72, Math.min(0, baseOffset + dx));
+        row.style.transform = `translateX(${currentDx}px)`;
+      }, { passive: true });
+
+      row.addEventListener("touchend", () => {
+        if (!isHorizontalSwipe) return;
+        swipeWrap.classList.remove("swiping");
+        row.style.transform = "";
+
+        if (currentDx < -36) {
+          swipeWrap.classList.add("swiped-open");
+          openedSwipeWrap = swipeWrap;
+        } else {
+          swipeWrap.classList.remove("swiped-open");
+          if (openedSwipeWrap === swipeWrap) openedSwipeWrap = null;
+        }
+      });
+    }
+
+    function deleteTaskById(id) {
+      const found = findTaskAndParent(treeData, id);
+      if (!found) return;
+
+      found.list.splice(found.index, 1);
+      if (activeTaskId === id) {
+        blurActiveTask();
+      }
+      if (zoomedTaskId === id) {
+        zoomedTaskId = null;
+      }
+      openedSwipeWrap = null;
+      saveData();
+      render();
+    }
+
+    document.addEventListener("touchstart", (e) => {
+      if (openedSwipeWrap && !openedSwipeWrap.contains(e.target)) {
+        closeOpenedSwipe();
+      }
+    }, { passive: true });
+
+    // Первый запуск
+    loadData();
+    render();
+	
+	// Регистрация Service Worker для работы офлайн (PWA)
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch((err) => {
+          console.warn("SW registration failed:", err);
+        });
+      });
+    }
+	
+  </script>
+</body>
+</html>
