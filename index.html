@@ -1220,6 +1220,155 @@
       opacity: 1;
     }
 	
+	    /* Модуль «Домашняя CRM» (Люди -> События -> Поручения) */
+    .crm-section.hidden {
+      display: none !important;
+    }
+
+    .crm-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .crm-person-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+
+    .crm-person-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .crm-person-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .crm-person-name {
+      font-size: var(--task-font-size);
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .crm-person-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      margin-top: 3px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .crm-phone-link {
+      color: var(--accent-dark);
+      text-decoration: none;
+      font-weight: 600;
+      background: var(--accent-soft);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .crm-stale-badge {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #526071;
+      border: 1px solid #d8e0e8;
+    }
+
+    .crm-stale-badge.warn {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .crm-person-note {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 4px;
+      background: #f8fafc;
+      padding: 4px 7px;
+      border-radius: 6px;
+      border-left: 2px solid var(--accent);
+    }
+
+    .crm-person-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .crm-events-list {
+      margin-top: 8px;
+      padding-left: 10px;
+      border-left: 2px solid #d5e1ed;
+    }
+
+    .crm-event-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 6px;
+    }
+
+    .crm-event-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-dark);
+    }
+
+    .crm-event-summary {
+      font-size: calc(var(--task-font-size) - 1px);
+      color: var(--text);
+      margin-top: 3px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .crm-subtasks-list {
+      margin-top: 6px;
+      padding-left: 8px;
+      border-left: 1px dashed #cbd5e1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .crm-subtask-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 4px 6px;
+      font-size: calc(var(--task-font-size) - 1px);
+    }
+
+    .crm-subtask-row.completed span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
 	
   </style>
 </head>
@@ -1262,7 +1411,8 @@
         <button id="groupProjectsBtn">📁 По проектам</button>
         <button id="archiveModeBtn" title="Показать или скрыть архив шаблонов">📦 Архив</button>
         <button id="datesModeBtn" title="Памятные даты и регулярные платежи">📅 Даты</button>
-        <button id="expandAllBtn">Развернуть</button>
+        <button id="crmModeBtn" title="Домашняя CRM: люди, контакты и поручения">👥 Люди</button>
+		<button id="expandAllBtn">Развернуть</button>
         <button id="collapseAllBtn">Свернуть</button>
         <button id="fontSizeBtn" title="Изменить размер шрифта">Аа 16</button>
         <button id="secretToggleBtn" title="Показать или скрыть секретные задачи">🙈</button>
@@ -1272,6 +1422,10 @@
         <select id="tagFilterSelect" class="filter-select" title="Фильтр по тегу">
           <option value="">Все теги</option>
         </select>
+        <select id="crmGroupFilterSelect" class="filter-select hidden" title="Группа контактов">
+          <option value="">Все группы</option>
+        </select>
+
       </div>
 
 
@@ -1313,6 +1467,21 @@
           </div>
         </div>
         <div id="datesListContainer"></div>
+      </section>
+
+      <section id="crmSection" class="crm-section hidden">
+        <div class="crm-controls-bar">
+          <div class="dates-header-title">👥 Домашняя CRM</div>
+          <div class="dates-header-actions">
+            <select id="crmSortSelect" class="filter-select" title="Сортировка списка людей">
+              <option value="recent">По последнему контакту</option>
+              <option value="alpha">По алфавиту (А–Я)</option>
+              <option value="stale">Давно не общались</option>
+            </select>
+            <button type="button" id="addPersonOpenBtn" class="sheet-close-btn">+ Человек</button>
+          </div>
+        </div>
+        <div id="crmListContainer"></div>
       </section>
 
 
@@ -1517,6 +1686,79 @@
     </div>
   </div>
 
+  <!-- Выдвижная панель карточки человека (CRM Уровень 1) -->
+  <div id="crmPersonModalBackdrop" class="modal-backdrop hidden">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="crmPersonModalTitle">
+      <div class="sheet-header">
+        <div id="crmPersonModalTitle" class="sheet-title">Карточка человека</div>
+        <button type="button" id="crmPersonModalCloseBtn" class="sheet-close-btn">Готово</button>
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="crmPersonNameInput">Имя / ФИО</label>
+        <input type="text" id="crmPersonNameInput" class="sheet-input" placeholder="Например: Иван Петров (сантехник)..." />
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="crmPersonGroupInput">Категория / Группа</label>
+        <div class="project-input-wrap">
+          <input type="text" id="crmPersonGroupInput" class="sheet-input" placeholder="Семья, Друзья, Работа, Мастера..." />
+          <button type="button" id="crmClearPersonGroupBtn" class="project-clear-btn" title="Очистить">×</button>
+        </div>
+        <div id="crmPersonGroupSuggestions" class="tag-suggestions"></div>
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="crmPersonPhoneInput">Телефон</label>
+        <input type="tel" id="crmPersonPhoneInput" class="sheet-input" placeholder="+7 (900) 000-00-00" />
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="crmPersonNoteInput">Заметка / Интересы / Идеи подарков</label>
+        <textarea id="crmPersonNoteInput" class="sheet-input" rows="3" placeholder="Чем увлекается, важные детали, идеи подарков..."></textarea>
+      </div>
+
+      <div class="sheet-group">
+        <span class="sheet-label">Приватность</span>
+        <button type="button" id="crmPersonSecretBtn" class="sheet-action-btn" style="width:100%;">🔒 Скрывать в режиме секретности</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Выдвижная панель события/контакта и поручений (CRM Уровни 2 и 3) -->
+  <div id="crmEventModalBackdrop" class="modal-backdrop hidden">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="crmEventModalTitle">
+      <div class="sheet-header">
+        <div id="crmEventModalTitle" class="sheet-title">Событие / Контакт</div>
+        <button type="button" id="crmEventModalCloseBtn" class="sheet-close-btn">Готово</button>
+      </div>
+
+      <div class="sheet-group">
+        <span class="sheet-label">Тип контакта</span>
+        <div id="crmEventTypeGrid" class="pill-grid"></div>
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="crmEventDateInput">Дата контакта</label>
+        <input type="date" id="crmEventDateInput" class="sheet-input" />
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="crmEventSummaryInput">О чём договорились / Итоги</label>
+        <textarea id="crmEventSummaryInput" class="sheet-input" rows="3" placeholder="Кратко запишите суть разговора или встречи..."></textarea>
+      </div>
+
+      <div class="sheet-group">
+        <span class="sheet-label">Поручения и обещания по итогам (Уровень 3)</span>
+        <div class="tag-input-row">
+          <input type="text" id="crmNewSubtaskInput" class="sheet-input" placeholder="Что нужно сделать..." />
+          <button type="button" id="crmAddSubtaskBtn">+</button>
+        </div>
+        <div id="crmModalSubtasksList" class="crm-subtasks-list" style="margin-top:8px;"></div>
+      </div>
+    </div>
+  </div>
+	
 
   <div id="copyToast" class="copy-toast">📋 Скопировано в буфер</div>
 
@@ -1537,6 +1779,17 @@
     let editingDateId = null;
     let groupDatesByCategory = true;
     let collapsedDateGroups = new Set();
+	
+    const CRM_STORAGE_KEY = "tudunka_crm_v1";
+    let crmPeople = new Array();
+    let showCrmMode = false;
+    let selectedCrmGroup = "";
+    let crmSortMode = "recent";
+    let expandedCrmPeople = new Set();
+    let editingCrmPersonId = null;
+    let editingCrmEventPersonId = null;
+    let editingCrmEventId = null;
+
 	
     let searchQuery = "";
 	let activeTaskId = null;
@@ -1608,6 +1861,16 @@
       } catch (e) {
         console.error("Ошибка загрузки дат:", e);
       }
+	  
+      try {
+        const savedCrm = localStorage.getItem(CRM_STORAGE_KEY);
+        if (savedCrm) {
+          const parsedCrm = JSON.parse(savedCrm);
+          if (Array.isArray(parsedCrm)) crmPeople = parsedCrm;
+        }
+      } catch (e) {
+        console.error("Ошибка загрузки CRM:", e);
+      }
     }
 
 
@@ -1619,6 +1882,7 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
         localStorage.setItem(DATES_STORAGE_KEY, JSON.stringify(memorableDates));
+        localStorage.setItem(CRM_STORAGE_KEY, JSON.stringify(crmPeople));
         saveTimer = setTimeout(() => {
           badge.textContent = "Готово";
         }, 250);
@@ -1995,23 +2259,44 @@
 
     function updateToolbarVisibilityForMode() {
       const isDates = Boolean(showDatesMode);
+      const isCrm = Boolean(showCrmMode);
+      const isTasks = !isDates && !isCrm;
       const searchBox = document.querySelector(".search-box");
 
-      // Кнопки, видимые ТОЛЬКО в режиме «Даты»
-      document.getElementById("tasksModeBtn").classList.toggle("hidden", !isDates);
+      // Кнопка возврата в задачи видна в режимах «Даты» и «Люди (CRM)»
+      document.getElementById("tasksModeBtn").classList.toggle("hidden", isTasks);
+
+      // Кнопки режима «Даты»
       document.getElementById("datesGroupToggleBtn").classList.toggle("hidden", !isDates);
 
-      // Кнопки и поиск, видимые ТОЛЬКО в режиме «Задачи»
-      document.getElementById("groupProjectsBtn").classList.toggle("hidden", isDates);
-      document.getElementById("archiveModeBtn").classList.toggle("hidden", isDates);
-      document.getElementById("datesModeBtn").classList.toggle("hidden", isDates);
-      document.getElementById("expandAllBtn").classList.toggle("hidden", isDates);
-      document.getElementById("collapseAllBtn").classList.toggle("hidden", isDates);
+      // Кнопки режима «Люди (CRM)»
+      document.getElementById("crmGroupFilterSelect").classList.toggle("hidden", !isCrm);
+
+      // Кнопки, видимые ТОЛЬКО в режиме «Задачи»
+      document.getElementById("groupProjectsBtn").classList.toggle("hidden", !isTasks);
+      document.getElementById("archiveModeBtn").classList.toggle("hidden", !isTasks);
+      document.getElementById("datesModeBtn").classList.toggle("hidden", !isTasks);
+      document.getElementById("crmModeBtn").classList.toggle("hidden", !isTasks);
+      document.getElementById("expandAllBtn").classList.toggle("hidden", !isTasks);
+      document.getElementById("collapseAllBtn").classList.toggle("hidden", !isTasks);
+      document.getElementById("projectFilterSelect").classList.toggle("hidden", !isTasks);
+      document.getElementById("tagFilterSelect").classList.toggle("hidden", !isTasks);
+
+      // Секретность (🙈) видна и в Задачах, и в CRM
       document.getElementById("secretToggleBtn").classList.toggle("hidden", isDates);
-      document.getElementById("projectFilterSelect").classList.toggle("hidden", isDates);
-      document.getElementById("tagFilterSelect").classList.toggle("hidden", isDates);
-      if (searchBox) searchBox.classList.toggle("hidden", isDates);
+
+      // Поисковая строка видна в Задачах и в CRM (в Датах скрыта)
+      if (searchBox) {
+        searchBox.classList.toggle("hidden", isDates);
+        const searchInp = document.getElementById("searchInput");
+        if (searchInp) {
+          searchInp.placeholder = isCrm
+            ? "Поиск по людям, событиям, заметкам..."
+            : "Поиск: текст, &проект, #тег...";
+        }
+      }
     }
+
 
 
     function render() {
@@ -2022,6 +2307,7 @@
       const taskContainer = document.getElementById("taskContainer");
       const bottomAddWrap = document.querySelector(".bottom-add-wrap");
       const datesSection = document.getElementById("datesSection");
+      const crmSection = document.getElementById("crmSection");
       const breadcrumbsEl = document.getElementById("breadcrumbs");
 
       if (showDatesMode) {
@@ -2029,14 +2315,26 @@
         bottomAddWrap.classList.add("hidden");
         breadcrumbsEl.classList.add("hidden");
         document.getElementById("archiveBanner").classList.add("hidden");
+        crmSection.classList.add("hidden");
         datesSection.classList.remove("hidden");
         renderMemorableDates();
+        return;
+      } else if (showCrmMode) {
+        taskContainer.classList.add("hidden");
+        bottomAddWrap.classList.add("hidden");
+        breadcrumbsEl.classList.add("hidden");
+        document.getElementById("archiveBanner").classList.add("hidden");
+        datesSection.classList.add("hidden");
+        crmSection.classList.remove("hidden");
+        renderCrmSection();
         return;
       } else {
         taskContainer.classList.remove("hidden");
         bottomAddWrap.classList.remove("hidden");
         datesSection.classList.add("hidden");
+        crmSection.classList.add("hidden");
       }
+
 	  
        const archiveBanner = document.getElementById("archiveBanner");
       if (archiveBanner) {
@@ -2278,10 +2576,12 @@
     // Экспорт и импорт JSON
     document.getElementById("exportBtn").onclick = () => {
       const payload = {
-        version: 2,
+        version: 3,
         tasks: treeData,
-        dates: memorableDates
+        dates: memorableDates,
+        crm: crmPeople
       };
+
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
 
       const url = URL.createObjectURL(blob);
@@ -2313,6 +2613,9 @@
             treeData = parsed.tasks.map(normalizeTask);
             if (Array.isArray(parsed.dates)) {
               memorableDates = parsed.dates;
+            }
+			if (Array.isArray(parsed.crm)) {
+              crmPeople = parsed.crm;
             }
             zoomedTaskId = null;
             saveData();
@@ -3040,12 +3343,17 @@
       const btn = document.getElementById("archiveModeBtn");
       if (btn) btn.classList.toggle("active", showArchiveMode);
 	  
-	  showDatesMode = false;
+      showDatesMode = false;
       const datesBtn = document.getElementById("datesModeBtn");
       if (datesBtn) datesBtn.classList.remove("active");
+
+      showCrmMode = false;
+      const crmBtn = document.getElementById("crmModeBtn");
+      if (crmBtn) crmBtn.classList.remove("active");
 	  
       render();
     }
+
 
     document.getElementById("archiveModeBtn").onclick = () => {
       setArchiveMode(!showArchiveMode);
@@ -3557,21 +3865,29 @@
       checkAndRenderReminders();
     }
 
-    document.getElementById("datesModeBtn").onclick = () => {
+        document.getElementById("datesModeBtn").onclick = () => {
       showDatesMode = !showDatesMode;
       document.getElementById("datesModeBtn").classList.toggle("active", showDatesMode);
       if (showDatesMode) {
         showArchiveMode = false;
         const archBtn = document.getElementById("archiveModeBtn");
         if (archBtn) archBtn.classList.remove("active");
+
+        showCrmMode = false;
+        const crmBtn = document.getElementById("crmModeBtn");
+        if (crmBtn) crmBtn.classList.remove("active");
       }
       render();
     };
 
+
     document.getElementById("tasksModeBtn").onclick = () => {
       showDatesMode = false;
+      showCrmMode = false;
       const datesBtn = document.getElementById("datesModeBtn");
       if (datesBtn) datesBtn.classList.remove("active");
+      const crmBtn = document.getElementById("crmModeBtn");
+      if (crmBtn) crmBtn.classList.remove("active");
       render();
     };
 
@@ -3637,6 +3953,711 @@
       if (item) { item.note = e.target.value; saveData(); }
     };
 
+    // --- Модуль «Домашняя CRM» (Люди -> События -> Поручения) ---
+    const CRM_EVENT_TYPES = new Array(
+      { id: "call", label: "📞 Звонок" },
+      { id: "meet", label: "🤝 Встреча" },
+      { id: "chat", label: "💬 Переписка" },
+      { id: "gift", label: "🎁 Подарок" },
+      { id: "note", label: "📝 Заметка" }
+    );
+
+    function getCrmEventTypeLabel(typeId) {
+      const found = CRM_EVENT_TYPES.find(t => t.id === typeId);
+      return found ? found.label : "📞 Звонок";
+    }
+
+    function normalizeCrmPerson(p) {
+      if (!p) return p;
+      if (typeof p.name !== "string") p.name = "";
+      if (typeof p.group !== "string") p.group = "";
+      if (typeof p.phone !== "string") p.phone = "";
+      if (typeof p.note !== "string") p.note = "";
+      p.secret = Boolean(p.secret);
+      if (!Array.isArray(p.events)) p.events = new Array();
+      p.events.forEach(ev => {
+        if (!ev.id) ev.id = "ev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+        if (!ev.type) ev.type = "call";
+        if (!ev.date) ev.date = formatDateCycleKey(new Date());
+        if (typeof ev.summary !== "string") ev.summary = "";
+        if (!Array.isArray(ev.subtasks)) ev.subtasks = new Array();
+      });
+      return p;
+    }
+
+    function getPersonLastContactInfo(person) {
+      if (!person || !Array.isArray(person.events) || person.events.length === 0) {
+        return { lastDateStr: "", daysAgo: null };
+      }
+      let maxDateStr = "";
+      person.events.forEach(ev => {
+        if (ev.date && ev.date > maxDateStr) maxDateStr = ev.date;
+      });
+      if (!maxDateStr) return { lastDateStr: "", daysAgo: null };
+      const parts = maxDateStr.split("-");
+      if (parts.length !== 3) return { lastDateStr: maxDateStr, daysAgo: null };
+
+      const lastDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const daysAgo = Math.max(0, Math.round((today - lastDate) / (1000 * 60 * 60 * 24)));
+      return { lastDateStr: maxDateStr, daysAgo };
+    }
+
+    function updateCrmGroupFilterDropdown() {
+      const sel = document.getElementById("crmGroupFilterSelect");
+      if (!sel) return;
+      const groupsSet = new Set();
+      crmPeople.forEach(p => {
+        if (!showSecretTasks && p.secret) return;
+        if (p.group && p.group.trim()) groupsSet.add(p.group.trim());
+      });
+      const groups = Array.from(groupsSet).sort();
+      const prev = selectedCrmGroup;
+      sel.innerHTML = '<option value="">Все группы</option>';
+      groups.forEach(g => {
+        const opt = document.createElement("option");
+        opt.value = g;
+        opt.textContent = "📁 " + g;
+        sel.appendChild(opt);
+      });
+      sel.value = groups.includes(prev) ? prev : "";
+      selectedCrmGroup = sel.value;
+      sel.classList.toggle("active-filter", Boolean(selectedCrmGroup));
+    }
+
+    function sendCrmSubtaskToMainTasks(person, eventItem, subItem) {
+      const prefix = `👤 ${person.name || "Контакт"}: `;
+      const newTask = normalizeTask({
+        text: prefix + subItem.text,
+        project: person.group ? `CRM: ${person.group}` : "CRM"
+      });
+      treeData.push(newTask);
+      saveData();
+      showCopyToast("📋 Добавлено в общий список задач");
+    }
+
+    function renderCrmSection() {
+      const container = document.getElementById("crmListContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      updateCrmGroupFilterDropdown();
+
+      const q = (searchQuery || "").toLowerCase();
+      const filtered = crmPeople
+        .map(p => normalizeCrmPerson(p))
+        .filter(p => {
+          if (!showSecretTasks && p.secret) return false;
+          if (selectedCrmGroup && (p.group || "").trim() !== selectedCrmGroup) return false;
+          if (!q) return true;
+
+          const inPerson =
+            p.name.toLowerCase().includes(q) ||
+            p.group.toLowerCase().includes(q) ||
+            p.phone.toLowerCase().includes(q) ||
+            p.note.toLowerCase().includes(q);
+
+          const inEvents = (p.events || []).some(ev =>
+            ev.summary.toLowerCase().includes(q) ||
+            (ev.subtasks || []).some(st => st.text.toLowerCase().includes(q))
+          );
+
+          return inPerson || inEvents;
+        });
+
+      // Сортировка списка людей
+      filtered.sort((a, b) => {
+        if (crmSortMode === "alpha") {
+          return (a.name || "").localeCompare(b.name || "", "ru");
+        }
+        const infoA = getPersonLastContactInfo(a);
+        const infoB = getPersonLastContactInfo(b);
+        if (crmSortMode === "stale") {
+          const dA = infoA.daysAgo !== null ? infoA.daysAgo : 99999;
+          const dB = infoB.daysAgo !== null ? infoB.daysAgo : 99999;
+          return dB - dA;
+        }
+        // По умолчанию "recent" — недавние контакты наверху
+        return (infoB.lastDateStr || "").localeCompare(infoA.lastDateStr || "");
+      });
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "text-align:center; color:var(--muted); padding:24px 12px; font-size:14px;";
+        empty.textContent = q || selectedCrmGroup
+          ? "По вашему запросу контакты не найдены."
+          : "В домашней CRM пока пусто. Нажмите «+ Человек», чтобы добавить первый контакт.";
+        container.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(person => {
+        const swipeWrap = document.createElement("div");
+        swipeWrap.className = "swipe-wrapper date-swipe-item";
+
+        const deleteBg = document.createElement("div");
+        deleteBg.className = "swipe-delete-bg";
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "swipe-delete-btn";
+        deleteBtn.title = "Удалить человека из CRM";
+        deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+        deleteBtn.onpointerdown = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          crmPeople = crmPeople.filter(x => x.id !== person.id);
+          openedSwipeWrap = null;
+          saveData();
+          renderCrmSection();
+        };
+
+        deleteBg.appendChild(deleteBtn);
+        swipeWrap.appendChild(deleteBg);
+
+        const card = document.createElement("div");
+        card.className = "crm-person-card task-row";
+        card.style.display = "block";
+
+        const isExpanded = expandedCrmPeople.has(person.id) || Boolean(q);
+        const contactInfo = getPersonLastContactInfo(person);
+
+        // Шапка карточки человека (Уровень 1)
+        const header = document.createElement("div");
+        header.className = "crm-person-header";
+
+        const main = document.createElement("div");
+        main.className = "crm-person-main";
+        main.style.cursor = "pointer";
+        main.onclick = () => {
+          if (expandedCrmPeople.has(person.id)) {
+            expandedCrmPeople.delete(person.id);
+          } else {
+            expandedCrmPeople.add(person.id);
+          }
+          renderCrmSection();
+        };
+
+        const nameRow = document.createElement("div");
+        nameRow.className = "crm-person-name";
+        nameRow.textContent = (person.secret ? "🔒 " : "") + (person.name || "Без имени");
+        main.appendChild(nameRow);
+
+        const metaRow = document.createElement("div");
+        metaRow.className = "crm-person-meta";
+
+        if (person.group && person.group.trim()) {
+          const grpSpan = document.createElement("span");
+          grpSpan.className = "meta-badge-project";
+          grpSpan.textContent = "📁 " + person.group.trim();
+          metaRow.appendChild(grpSpan);
+        }
+
+        if (person.phone && person.phone.trim()) {
+          const phoneLink = document.createElement("a");
+          phoneLink.className = "crm-phone-link";
+          phoneLink.href = "tel:" + person.phone.replace(/[^\d+]/g, "");
+          phoneLink.textContent = "📞 " + person.phone.trim();
+          phoneLink.onclick = (e) => e.stopPropagation();
+          metaRow.appendChild(phoneLink);
+        }
+
+        if (contactInfo.daysAgo !== null) {
+          const staleBadge = document.createElement("span");
+          staleBadge.className = "crm-stale-badge" + (contactInfo.daysAgo >= 30 ? " warn" : "");
+          staleBadge.textContent = contactInfo.daysAgo === 0
+            ? "🕒 Сегодня"
+            : `🕒 ${contactInfo.daysAgo} дн. назад`;
+          metaRow.appendChild(staleBadge);
+        }
+
+        const countSpan = document.createElement("span");
+        countSpan.textContent = `Событий: ${(person.events || new Array()).length}`;
+        metaRow.appendChild(countSpan);
+
+        main.appendChild(metaRow);
+
+        if (person.note && person.note.trim()) {
+          const noteDiv = document.createElement("div");
+          noteDiv.className = "crm-person-note";
+          noteDiv.textContent = person.note.trim();
+          main.appendChild(noteDiv);
+        }
+
+        // Кнопки управления карточкой человека
+        const actions = document.createElement("div");
+        actions.className = "crm-person-actions";
+
+        const quickCallBtn = document.createElement("button");
+        quickCallBtn.type = "button";
+        quickCallBtn.className = "date-mini-btn";
+        quickCallBtn.textContent = "📞+";
+        quickCallBtn.title = "Записать новый звонок / событие";
+        quickCallBtn.onclick = (e) => {
+          e.stopPropagation();
+          expandedCrmPeople.add(person.id);
+          openCrmEventModal(person.id, null);
+        };
+
+        const editPersonBtn = document.createElement("button");
+        editPersonBtn.type = "button";
+        editPersonBtn.className = "date-mini-btn";
+        editPersonBtn.textContent = "✎";
+        editPersonBtn.title = "Редактировать карточку человека";
+        editPersonBtn.onclick = (e) => {
+          e.stopPropagation();
+          openCrmPersonModal(person.id);
+        };
+
+        const toggleEvBtn = document.createElement("button");
+        toggleEvBtn.type = "button";
+        toggleEvBtn.className = "date-mini-btn";
+        toggleEvBtn.textContent = isExpanded ? "▼" : "▶";
+        toggleEvBtn.title = isExpanded ? "Свернуть историю" : "Развернуть историю";
+        toggleEvBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (expandedCrmPeople.has(person.id)) {
+            expandedCrmPeople.delete(person.id);
+          } else {
+            expandedCrmPeople.add(person.id);
+          }
+          renderCrmSection();
+        };
+
+        actions.appendChild(quickCallBtn);
+        actions.appendChild(editPersonBtn);
+        actions.appendChild(toggleEvBtn);
+
+        header.appendChild(main);
+        header.appendChild(actions);
+        card.appendChild(header);
+
+        // История событий и поручений (Уровни 2 и 3)
+        if (isExpanded) {
+          const eventsBox = document.createElement("div");
+          eventsBox.className = "crm-events-list";
+
+          const sortedEvents = (person.events || new Array())
+            .slice()
+            .sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+
+          if (sortedEvents.length === 0) {
+            const noEv = document.createElement("div");
+            noEv.style.cssText = "font-size:12px; color:var(--muted); padding:4px 0;";
+            noEv.textContent = "Событий пока нет. Нажмите «📞+», чтобы записать звонок или встречу.";
+            eventsBox.appendChild(noEv);
+          } else {
+            sortedEvents.forEach(ev => {
+              const evCard = document.createElement("div");
+              evCard.className = "crm-event-card";
+
+              const evHeader = document.createElement("div");
+              evHeader.className = "crm-event-header";
+
+              const evTitle = document.createElement("span");
+              const dateFormatted = ev.date ? ev.date.split("-").reverse().join(".") : "";
+              evTitle.textContent = `${getCrmEventTypeLabel(ev.type)} · ${dateFormatted}`;
+
+              const evBtns = document.createElement("div");
+              evBtns.style.display = "flex";
+              evBtns.style.gap = "4px";
+
+              const editEvBtn = document.createElement("button");
+              editEvBtn.type = "button";
+              editEvBtn.className = "date-mini-btn";
+              editEvBtn.style.padding = "2px 6px";
+              editEvBtn.textContent = "✎";
+              editEvBtn.title = "Редактировать событие и поручения";
+              editEvBtn.onclick = () => openCrmEventModal(person.id, ev.id);
+
+              const delEvBtn = document.createElement("button");
+              delEvBtn.type = "button";
+              delEvBtn.className = "date-mini-btn";
+              delEvBtn.style.padding = "2px 6px";
+              delEvBtn.textContent = "×";
+              delEvBtn.title = "Удалить событие";
+              delEvBtn.onclick = () => {
+                person.events = person.events.filter(x => x.id !== ev.id);
+                saveData();
+                renderCrmSection();
+              };
+
+              evBtns.appendChild(editEvBtn);
+              evBtns.appendChild(delEvBtn);
+
+              evHeader.appendChild(evTitle);
+              evHeader.appendChild(evBtns);
+              evCard.appendChild(evHeader);
+
+              if (ev.summary && ev.summary.trim()) {
+                const sumDiv = document.createElement("div");
+                sumDiv.className = "crm-event-summary";
+                sumDiv.textContent = ev.summary.trim();
+                evCard.appendChild(sumDiv);
+              }
+
+              // Уровень 3: Поручения по итогам события
+              if (Array.isArray(ev.subtasks) && ev.subtasks.length > 0) {
+                const subList = document.createElement("div");
+                subList.className = "crm-subtasks-list";
+
+                ev.subtasks.forEach(st => {
+                  const stRow = document.createElement("div");
+                  stRow.className = "crm-subtask-row" + (st.completed ? " completed" : "");
+
+                  const chk = document.createElement("input");
+                  chk.type = "checkbox";
+                  chk.checked = Boolean(st.completed);
+                  chk.onchange = () => {
+                    st.completed = chk.checked;
+                    stRow.classList.toggle("completed", st.completed);
+                    saveData();
+                  };
+
+                  const stText = document.createElement("span");
+                  stText.style.flex = "1";
+                  stText.textContent = st.text;
+
+                  const toTaskBtn = document.createElement("button");
+                  toTaskBtn.type = "button";
+                  toTaskBtn.className = "date-mini-btn";
+                  toTaskBtn.style.padding = "2px 6px";
+                  toTaskBtn.style.fontSize = "11px";
+                  toTaskBtn.textContent = "📋 В задачи";
+                  toTaskBtn.title = "Скопировать поручение в общий список задач";
+                  toTaskBtn.onclick = () => sendCrmSubtaskToMainTasks(person, ev, st);
+
+                  stRow.appendChild(chk);
+                  stRow.appendChild(stText);
+                  stRow.appendChild(toTaskBtn);
+                  subList.appendChild(stRow);
+                });
+
+                evCard.appendChild(subList);
+              }
+
+              eventsBox.appendChild(evCard);
+            });
+          }
+
+          card.appendChild(eventsBox);
+        }
+
+        swipeWrap.appendChild(card);
+        attachSwipeHandlers(swipeWrap, card);
+        container.appendChild(swipeWrap);
+      });
+    }
+
+    // --- Модальные шторки и обработчики «Домашней CRM» ---
+    function renderCrmPersonGroupSuggestions(person) {
+      const box = document.getElementById("crmPersonGroupSuggestions");
+      if (!box) return;
+      box.innerHTML = "";
+      const groupsSet = new Set(new Array("Семья", "Друзья", "Работа", "Мастера"));
+      crmPeople.forEach(p => {
+        if (p.group && p.group.trim()) groupsSet.add(p.group.trim());
+      });
+      const current = (person.group || "").trim();
+      Array.from(groupsSet).sort().filter(g => g !== current).forEach(grp => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tag-suggest-btn";
+        btn.textContent = "📁 " + grp;
+        btn.onclick = () => {
+          person.group = grp;
+          document.getElementById("crmPersonGroupInput").value = grp;
+          saveData();
+          renderCrmPersonGroupSuggestions(person);
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function openCrmPersonModal(personId = null) {
+      blurActiveTask(false);
+      let person = personId ? crmPeople.find(p => p.id === personId) : null;
+
+      if (!person) {
+        person = {
+          id: "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+          name: "",
+          group: selectedCrmGroup || "",
+          phone: "",
+          note: "",
+          secret: false,
+          events: new Array()
+        };
+        crmPeople.push(person);
+        document.getElementById("crmPersonModalTitle").textContent = "Новый человек";
+      } else {
+        normalizeCrmPerson(person);
+        document.getElementById("crmPersonModalTitle").textContent = "Карточка человека";
+      }
+
+      editingCrmPersonId = person.id;
+      document.getElementById("crmPersonNameInput").value = person.name || "";
+      document.getElementById("crmPersonGroupInput").value = person.group || "";
+      document.getElementById("crmPersonPhoneInput").value = person.phone || "";
+      document.getElementById("crmPersonNoteInput").value = person.note || "";
+
+      const secBtn = document.getElementById("crmPersonSecretBtn");
+      if (secBtn) {
+        secBtn.textContent = person.secret ? "🔓 Показывать всегда (сейчас скрыт)" : "🔒 Скрывать в режиме секретности";
+      }
+
+      renderCrmPersonGroupSuggestions(person);
+      document.getElementById("crmPersonModalBackdrop").classList.remove("hidden");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeCrmPersonModal() {
+      if (editingCrmPersonId) {
+        const person = crmPeople.find(p => p.id === editingCrmPersonId);
+        if (person && !person.name.trim()) {
+          crmPeople = crmPeople.filter(p => p.id !== editingCrmPersonId);
+        }
+      }
+      editingCrmPersonId = null;
+      document.body.classList.remove("modal-open");
+      document.getElementById("crmPersonModalBackdrop").classList.add("hidden");
+      saveData();
+      renderCrmSection();
+    }
+
+    function renderCrmEventTypePills(selectedType) {
+      const grid = document.getElementById("crmEventTypeGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      CRM_EVENT_TYPES.forEach(t => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pill-option" + (selectedType === t.id ? " selected" : "");
+        btn.textContent = t.label;
+        btn.onclick = () => {
+          const person = crmPeople.find(p => p.id === editingCrmEventPersonId);
+          const ev = person ? person.events.find(e => e.id === editingCrmEventId) : null;
+          if (ev) {
+            ev.type = t.id;
+            saveData();
+            renderCrmEventTypePills(t.id);
+          }
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderCrmModalSubtasks(ev) {
+      const box = document.getElementById("crmModalSubtasksList");
+      if (!box) return;
+      box.innerHTML = "";
+
+      (ev.subtasks || new Array()).forEach((st, idx) => {
+        const row = document.createElement("div");
+        row.className = "crm-subtask-row" + (st.completed ? " completed" : "");
+
+        const chk = document.createElement("input");
+        chk.type = "checkbox";
+        chk.checked = Boolean(st.completed);
+        chk.onchange = () => {
+          st.completed = chk.checked;
+          row.classList.toggle("completed", st.completed);
+          saveData();
+        };
+
+        const span = document.createElement("span");
+        span.style.flex = "1";
+        span.textContent = st.text;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "date-mini-btn";
+        delBtn.style.padding = "1px 6px";
+        delBtn.textContent = "×";
+        delBtn.onclick = () => {
+          ev.subtasks.splice(idx, 1);
+          saveData();
+          renderCrmModalSubtasks(ev);
+        };
+
+        row.appendChild(chk);
+        row.appendChild(span);
+        row.appendChild(delBtn);
+        box.appendChild(row);
+      });
+    }
+
+    function openCrmEventModal(personId, eventId = null) {
+      blurActiveTask(false);
+      const person = crmPeople.find(p => p.id === personId);
+      if (!person) return;
+      normalizeCrmPerson(person);
+
+      let ev = eventId ? person.events.find(e => e.id === eventId) : null;
+      if (!ev) {
+        ev = {
+          id: "ev_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+          type: "call",
+          date: formatDateCycleKey(new Date()),
+          summary: "",
+          subtasks: new Array()
+        };
+        person.events.push(ev);
+        document.getElementById("crmEventModalTitle").textContent = `Новый контакт: ${person.name}`;
+      } else {
+        document.getElementById("crmEventModalTitle").textContent = `Событие: ${person.name}`;
+      }
+
+      editingCrmEventPersonId = person.id;
+      editingCrmEventId = ev.id;
+
+      document.getElementById("crmEventDateInput").value = ev.date || formatDateCycleKey(new Date());
+      document.getElementById("crmEventSummaryInput").value = ev.summary || "";
+      document.getElementById("crmNewSubtaskInput").value = "";
+
+      renderCrmEventTypePills(ev.type || "call");
+      renderCrmModalSubtasks(ev);
+
+      document.getElementById("crmEventModalBackdrop").classList.remove("hidden");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeCrmEventModal() {
+      if (editingCrmEventPersonId && editingCrmEventId) {
+        const person = crmPeople.find(p => p.id === editingCrmEventPersonId);
+        if (person) {
+          const ev = person.events.find(e => e.id === editingCrmEventId);
+          if (ev && !ev.summary.trim() && (!ev.subtasks || ev.subtasks.length === 0)) {
+            person.events = person.events.filter(e => e.id !== editingCrmEventId);
+          }
+        }
+      }
+      editingCrmEventPersonId = null;
+      editingCrmEventId = null;
+      document.body.classList.remove("modal-open");
+      document.getElementById("crmEventModalBackdrop").classList.add("hidden");
+      saveData();
+      renderCrmSection();
+    }
+
+    function addSubtaskToCurrentCrmEvent() {
+      const person = crmPeople.find(p => p.id === editingCrmEventPersonId);
+      const ev = person ? person.events.find(e => e.id === editingCrmEventId) : null;
+      if (!ev) return;
+
+      const inp = document.getElementById("crmNewSubtaskInput");
+      const txt = inp.value.trim();
+      if (!txt) return;
+
+      if (!Array.isArray(ev.subtasks)) ev.subtasks = new Array();
+      ev.subtasks.push({
+        id: "st_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+        text: txt,
+        completed: false
+      });
+      inp.value = "";
+      saveData();
+      renderCrmModalSubtasks(ev);
+    }
+
+    // Обработчики кнопок и полей CRM
+    document.getElementById("crmModeBtn").onclick = () => {
+      showCrmMode = !showCrmMode;
+      document.getElementById("crmModeBtn").classList.toggle("active", showCrmMode);
+      if (showCrmMode) {
+        showDatesMode = false;
+        showArchiveMode = false;
+        const datesBtn = document.getElementById("datesModeBtn");
+        if (datesBtn) datesBtn.classList.remove("active");
+        const archBtn = document.getElementById("archiveModeBtn");
+        if (archBtn) archBtn.classList.remove("active");
+      }
+      render();
+    };
+
+    document.getElementById("addPersonOpenBtn").onclick = () => openCrmPersonModal(null);
+    document.getElementById("crmPersonModalCloseBtn").onclick = closeCrmPersonModal;
+    document.getElementById("crmPersonModalBackdrop").onclick = (e) => {
+      if (e.target.id === "crmPersonModalBackdrop") closeCrmPersonModal();
+    };
+
+    document.getElementById("crmPersonNameInput").oninput = (e) => {
+      const p = crmPeople.find(x => x.id === editingCrmPersonId);
+      if (p) { p.name = e.target.value; saveData(); }
+    };
+
+    document.getElementById("crmPersonGroupInput").oninput = (e) => {
+      const p = crmPeople.find(x => x.id === editingCrmPersonId);
+      if (p) { p.group = e.target.value; saveData(); }
+    };
+
+    document.getElementById("crmClearPersonGroupBtn").onclick = () => {
+      const p = crmPeople.find(x => x.id === editingCrmPersonId);
+      if (p) {
+        p.group = "";
+        document.getElementById("crmPersonGroupInput").value = "";
+        saveData();
+        renderCrmPersonGroupSuggestions(p);
+      }
+    };
+
+    document.getElementById("crmPersonPhoneInput").oninput = (e) => {
+      const p = crmPeople.find(x => x.id === editingCrmPersonId);
+      if (p) { p.phone = e.target.value; saveData(); }
+    };
+
+    document.getElementById("crmPersonNoteInput").oninput = (e) => {
+      const p = crmPeople.find(x => x.id === editingCrmPersonId);
+      if (p) { p.note = e.target.value; saveData(); }
+    };
+
+    document.getElementById("crmPersonSecretBtn").onclick = () => {
+      const p = crmPeople.find(x => x.id === editingCrmPersonId);
+      if (!p) return;
+      p.secret = !p.secret;
+      saveData();
+      const secBtn = document.getElementById("crmPersonSecretBtn");
+      if (secBtn) {
+        secBtn.textContent = p.secret ? "🔓 Показывать всегда (сейчас скрыт)" : "🔒 Скрывать в режиме секретности";
+      }
+    };
+
+    document.getElementById("crmEventModalCloseBtn").onclick = closeCrmEventModal;
+    document.getElementById("crmEventModalBackdrop").onclick = (e) => {
+      if (e.target.id === "crmEventModalBackdrop") closeCrmEventModal();
+    };
+
+    document.getElementById("crmEventDateInput").onchange = (e) => {
+      const p = crmPeople.find(x => x.id === editingCrmEventPersonId);
+      const ev = p ? p.events.find(x => x.id === editingCrmEventId) : null;
+      if (ev) { ev.date = e.target.value; saveData(); }
+    };
+
+    document.getElementById("crmEventSummaryInput").oninput = (e) => {
+      const p = crmPeople.find(x => x.id === editingCrmEventPersonId);
+      const ev = p ? p.events.find(x => x.id === editingCrmEventId) : null;
+      if (ev) { ev.summary = e.target.value; saveData(); }
+    };
+
+    document.getElementById("crmAddSubtaskBtn").onclick = addSubtaskToCurrentCrmEvent;
+    document.getElementById("crmNewSubtaskInput").onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addSubtaskToCurrentCrmEvent();
+      }
+    };
+
+    document.getElementById("crmGroupFilterSelect").onchange = (e) => {
+      selectedCrmGroup = e.target.value;
+      renderCrmSection();
+    };
+
+    document.getElementById("crmSortSelect").onchange = (e) => {
+      crmSortMode = e.target.value;
+      renderCrmSection();
+    };
 
 	    // --- Звуковой генератор (Web Audio API) и экспорт в календарь (.ics) ---
     const SOUND_ENABLED_KEY = "tudunka_sound_enabled";
