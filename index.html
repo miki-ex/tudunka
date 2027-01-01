@@ -703,16 +703,48 @@
     }
 
     /* Выпадающие фильтры проектов и тегов в верхней панели */
-    .filter-select {
+        .filter-select {
       font: inherit;
-      font-size: 13px;
+      font-size: 14px;
       padding: 5px 8px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--card);
       color: var(--text);
-      max-width: 145px;
+      max-width: 155px;
     }
+
+    .toolbar-row-break {
+      flex-basis: 100%;
+      height: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Компактный однострочный вид панели в режиме «Люди (CRM)» */
+    .toolbar.crm-single-row {
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+
+    .toolbar.crm-single-row button {
+      padding: 5px 7px;
+      font-size: 13px;
+    }
+
+    .toolbar.crm-single-row .filter-select {
+      padding: 5px 6px;
+      font-size: 13px;
+      max-width: 105px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .toolbar.crm-single-row .mode-switch-group {
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
 
     .filter-select.active-filter {
       background: var(--accent-soft);
@@ -1424,22 +1456,33 @@
 
       </div>
 
-      <div class="toolbar">
+      <div class="toolbar" id="mainToolbar">
+        <!-- Ряд 1: По группам (в Датах) / По проектам + Архив + Аа + Обезьянка (в Задачах) / Шрифт + Секретность + Группы (в CRM) -->
         <button id="datesGroupToggleBtn" class="hidden" title="Группировать даты по категориям">📁 По группам</button>
         <button id="groupProjectsBtn">📁 По проектам</button>
         <button id="archiveModeBtn" title="Показать или скрыть архив шаблонов">📦 Архив</button>
-        <button id="expandAllBtn">Развернуть</button>
-        <button id="collapseAllBtn">Свернуть</button>
         <button id="fontSizeBtn" title="Изменить размер шрифта">Аа 16</button>
         <button id="secretToggleBtn" title="Показать или скрыть секретные задачи">🙈</button>
+        <select id="crmGroupFilterSelect" class="filter-select hidden" title="Группа контактов">
+          <option value="">Все группы</option>
+        </select>
+
+        <!-- Перенос на Ряд 2 (только в режиме Задачи) -->
+        <div class="toolbar-row-break tasks-only-break"></div>
+
+        <!-- Ряд 2: Развернуть + Свернуть -->
+        <button id="expandAllBtn">Развернуть</button>
+        <button id="collapseAllBtn">Свернуть</button>
+
+        <!-- Перенос на Ряд 3 (только в режиме Задачи) -->
+        <div class="toolbar-row-break tasks-only-break"></div>
+
+        <!-- Ряд 3: Все проекты + Все теги (слева) и Кнопки режимов (справа) -->
         <select id="projectFilterSelect" class="filter-select" title="Фильтр по проекту">
           <option value="">Все проекты</option>
         </select>
         <select id="tagFilterSelect" class="filter-select" title="Фильтр по тегу">
           <option value="">Все теги</option>
-        </select>
-        <select id="crmGroupFilterSelect" class="filter-select hidden" title="Группа контактов">
-          <option value="">Все группы</option>
         </select>
 
         <div class="mode-switch-group">
@@ -1448,6 +1491,7 @@
           <button id="crmModeBtn" class="mode-nav-btn" title="Перейти в домашнюю CRM">👥 Люди</button>
         </div>
       </div>
+
 
 
 
@@ -2287,6 +2331,15 @@
       const isCrm = Boolean(showCrmMode);
       const isTasks = !isDates && !isCrm;
       const searchBox = document.querySelector(".search-box");
+      const toolbar = document.getElementById("mainToolbar");
+
+      if (toolbar) {
+        toolbar.classList.toggle("crm-single-row", isCrm);
+      }
+
+      document.querySelectorAll(".tasks-only-break").forEach(el => {
+        el.classList.toggle("hidden", !isTasks);
+      });
 
       // В каждом режиме показываем кнопки перехода в два других режима
       document.getElementById("tasksModeBtn").classList.toggle("hidden", isTasks);
@@ -2321,6 +2374,7 @@
         }
       }
     }
+
 
 
     function render() {
