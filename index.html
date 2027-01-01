@@ -2217,8 +2217,17 @@
     document.getElementById("groupProjectsBtn").onclick = function () {
       groupByProjects = !groupByProjects;
       this.classList.toggle("active", groupByProjects);
+      if (groupByProjects) {
+        collapsedProjectGroups.clear();
+        const visibleNodes = filterTree(treeData);
+        visibleNodes.forEach(node => {
+          const proj = (node.project || "").trim() || "Без проекта";
+          collapsedProjectGroups.add(proj);
+        });
+      }
       render();
     };
+
 
     document.getElementById("expandAllBtn").onclick = () => {
       setAllCollapsed(treeData, false);
