@@ -153,14 +153,27 @@
 
     .toolbar {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
+      flex-direction: column;
+      gap: 5px;
       margin-bottom: 8px;
     }
 
+    .toolbar-row {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .toolbar-row.hidden {
+      display: none !important;
+    }
+
     .toolbar button {
-      font-size: 14px;
-      padding: 5px 10px;
+      font-size: 13px;
+      padding: 5px 8px;
+      white-space: nowrap;
     }
 
     .toolbar button.active {
@@ -172,7 +185,8 @@
     .mode-switch-group {
       margin-left: auto;
       display: inline-flex;
-      gap: 6px;
+      gap: 5px;
+      flex-shrink: 0;
     }
 
     .toolbar button.mode-nav-btn {
@@ -187,6 +201,7 @@
       color: #ffffff;
       border-color: var(--accent);
     }
+
 
     .search-box {
       position: relative;
@@ -703,47 +718,19 @@
     }
 
     /* Выпадающие фильтры проектов и тегов в верхней панели */
-        .filter-select {
+    .filter-select {
       font: inherit;
-      font-size: 14px;
-      padding: 5px 8px;
+      font-size: 13px;
+      padding: 5px 6px;
       border: 1px solid var(--border);
       border-radius: 8px;
       background: var(--card);
       color: var(--text);
-      max-width: 155px;
-    }
-
-    .toolbar-row-break {
-      flex-basis: 100%;
-      height: 0;
-      margin: 0;
-      padding: 0;
-    }
-
-    /* Компактный однострочный вид панели в режиме «Люди (CRM)» */
-    .toolbar.crm-single-row {
-      flex-wrap: nowrap;
-      gap: 4px;
-    }
-
-    .toolbar.crm-single-row button {
-      padding: 5px 7px;
-      font-size: 13px;
-    }
-
-    .toolbar.crm-single-row .filter-select {
-      padding: 5px 6px;
-      font-size: 13px;
-      max-width: 105px;
       min-width: 0;
       flex: 1;
+      text-overflow: ellipsis;
     }
 
-    .toolbar.crm-single-row .mode-switch-group {
-      gap: 4px;
-      flex-shrink: 0;
-    }
 
 
     .filter-select.active-filter {
@@ -1456,43 +1443,43 @@
 
       </div>
 
-      <div class="toolbar" id="mainToolbar">
-        <!-- Ряд 1: По группам (в Датах) / По проектам + Архив + Аа + Обезьянка (в Задачах) / Шрифт + Секретность + Группы (в CRM) -->
-        <button id="datesGroupToggleBtn" class="hidden" title="Группировать даты по категориям">📁 По группам</button>
-        <button id="groupProjectsBtn">📁 По проектам</button>
-        <button id="archiveModeBtn" title="Показать или скрыть архив шаблонов">📦 Архив</button>
-        <button id="fontSizeBtn" title="Изменить размер шрифта">Аа 16</button>
-        <button id="secretToggleBtn" title="Показать или скрыть секретные задачи">🙈</button>
-        <select id="crmGroupFilterSelect" class="filter-select hidden" title="Группа контактов">
-          <option value="">Все группы</option>
-        </select>
+            <div class="toolbar" id="mainToolbar">
+        <!-- Ряд 1: По группам / По проектам + Архив + Шрифт + Секретность + Группы CRM -->
+        <div class="toolbar-row" id="toolbarRow1">
+          <button id="datesGroupToggleBtn" class="hidden" title="Группировать даты по категориям">📁 По группам</button>
+          <button id="groupProjectsBtn">📁 По проектам</button>
+          <button id="archiveModeBtn" title="Показать или скрыть архив шаблонов">📦 Архив</button>
+          <button id="fontSizeBtn" title="Изменить размер шрифта">Аа 16</button>
+          <button id="secretToggleBtn" title="Показать или скрыть секретные задачи">🙈</button>
+          <select id="crmGroupFilterSelect" class="filter-select hidden" title="Группа контактов">
+            <option value="">Все группы</option>
+          </select>
+          <!-- Сюда автоматически переносится блок кнопок режимов в режимах «Даты» и «Люди» -->
+          <div id="modeSwitchSlotTop" style="margin-left:auto; display:inline-flex;"></div>
+        </div>
 
-        <!-- Перенос на Ряд 2 (только в режиме Задачи) -->
-        <div class="toolbar-row-break tasks-only-break"></div>
+        <!-- Ряд 2 (только для Задач): Развернуть + Свернуть -->
+        <div class="toolbar-row" id="toolbarRow2">
+          <button id="expandAllBtn">Развернуть</button>
+          <button id="collapseAllBtn">Свернуть</button>
+        </div>
 
-        <!-- Ряд 2: Развернуть + Свернуть -->
-        <button id="expandAllBtn">Развернуть</button>
-        <button id="collapseAllBtn">Свернуть</button>
+        <!-- Ряд 3 (только для Задач): Все проекты + Все теги + Кнопки режимов -->
+        <div class="toolbar-row" id="toolbarRow3">
+          <select id="projectFilterSelect" class="filter-select" title="Фильтр по проекту">
+            <option value="">Все проекты</option>
+          </select>
+          <select id="tagFilterSelect" class="filter-select" title="Фильтр по тегу">
+            <option value="">Все теги</option>
+          </select>
 
-        <!-- Перенос на Ряд 3 (только в режиме Задачи) -->
-        <div class="toolbar-row-break tasks-only-break"></div>
-
-        <!-- Ряд 3: Все проекты + Все теги (слева) и Кнопки режимов (справа) -->
-        <select id="projectFilterSelect" class="filter-select" title="Фильтр по проекту">
-          <option value="">Все проекты</option>
-        </select>
-        <select id="tagFilterSelect" class="filter-select" title="Фильтр по тегу">
-          <option value="">Все теги</option>
-        </select>
-
-        <div class="mode-switch-group">
-          <button id="tasksModeBtn" class="mode-nav-btn hidden" title="Перейти в список задач">📋 Задачи</button>
-          <button id="datesModeBtn" class="mode-nav-btn" title="Перейти в памятные даты">📅 Даты</button>
-          <button id="crmModeBtn" class="mode-nav-btn" title="Перейти в домашнюю CRM">👥 Люди</button>
+          <div class="mode-switch-group" id="modeSwitchGroup">
+            <button id="tasksModeBtn" class="mode-nav-btn hidden" title="Перейти в список задач">📋 Задачи</button>
+            <button id="datesModeBtn" class="mode-nav-btn" title="Перейти в памятные даты">📅 Даты</button>
+            <button id="crmModeBtn" class="mode-nav-btn" title="Перейти в домашнюю CRM">👥 Люди</button>
+          </div>
         </div>
       </div>
-
-
 
 
       <div class="search-box">
@@ -2331,15 +2318,24 @@
       const isCrm = Boolean(showCrmMode);
       const isTasks = !isDates && !isCrm;
       const searchBox = document.querySelector(".search-box");
-      const toolbar = document.getElementById("mainToolbar");
 
-      if (toolbar) {
-        toolbar.classList.toggle("crm-single-row", isCrm);
+      // Показываем/скрываем 2-й и 3-й ряды (они нужны только в режиме «Задачи»)
+      document.getElementById("toolbarRow2").classList.toggle("hidden", !isTasks);
+      document.getElementById("toolbarRow3").classList.toggle("hidden", !isTasks);
+
+      // Перемещаем блок кнопок переключения режимов в 3-й ряд (для Задач) или в 1-й ряд (для Дат и Людей)
+      const modeGroup = document.getElementById("modeSwitchGroup");
+      const row3 = document.getElementById("toolbarRow3");
+      const slotTop = document.getElementById("modeSwitchSlotTop");
+      if (modeGroup && row3 && slotTop) {
+        if (isTasks) {
+          row3.appendChild(modeGroup);
+          slotTop.classList.add("hidden");
+        } else {
+          slotTop.classList.remove("hidden");
+          slotTop.appendChild(modeGroup);
+        }
       }
-
-      document.querySelectorAll(".tasks-only-break").forEach(el => {
-        el.classList.toggle("hidden", !isTasks);
-      });
 
       // В каждом режиме показываем кнопки перехода в два других режима
       document.getElementById("tasksModeBtn").classList.toggle("hidden", isTasks);
@@ -2352,13 +2348,9 @@
       // Кнопки режима «Люди (CRM)»
       document.getElementById("crmGroupFilterSelect").classList.toggle("hidden", !isCrm);
 
-      // Кнопки, видимые ТОЛЬКО в режиме «Задачи»
+      // Кнопки режима «Задачи» в 1-м ряду
       document.getElementById("groupProjectsBtn").classList.toggle("hidden", !isTasks);
       document.getElementById("archiveModeBtn").classList.toggle("hidden", !isTasks);
-      document.getElementById("expandAllBtn").classList.toggle("hidden", !isTasks);
-      document.getElementById("collapseAllBtn").classList.toggle("hidden", !isTasks);
-      document.getElementById("projectFilterSelect").classList.toggle("hidden", !isTasks);
-      document.getElementById("tagFilterSelect").classList.toggle("hidden", !isTasks);
 
       // Секретность (🙈) видна и в Задачах, и в CRM
       document.getElementById("secretToggleBtn").classList.toggle("hidden", isDates);
@@ -2374,8 +2366,6 @@
         }
       }
     }
-
-
 
     function render() {
       
