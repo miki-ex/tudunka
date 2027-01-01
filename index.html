@@ -1246,23 +1246,26 @@
           <span id="helpArrow">▼ Показать</span>
         </div>
         <ul id="helpContent" class="help-content hidden">
-          <li><strong>Автосохранение:</strong> все изменения мгновенно сохраняются в память телефона.</li>
-          <li><strong>Кнопки «В файл» / «Из файла»:</strong> сохраняют базу в <code>tudunka_backup.json</code> и восстанавливают её.</li>
-          <li><strong>Цветной кружок слева:</strong> показывает приоритет и открывает ветку отдельно (зум).</li>
-          <li><strong>Треугольник справа:</strong> сворачивает и разворачивает вложенные задачи.</li>
-          <li><strong>Кнопка «+» внизу или Enter:</strong> добавляют новую задачу.</li>
+          <li><strong>Автосохранение и бэкап:</strong> данные сохраняются в память телефона; кнопки «В файл» / «Из файла» выгружают и восстанавливают полную базу (задачи + даты).</li>
+          <li><strong>Иерархия и зум:</strong> цветной кружок слева открывает ветку отдельно; треугольник справа сворачивает подзадачи; стрелки на панели снизу меняют уровень и порядок.</li>
+          <li><strong>Свойства задачи (кнопка «М»):</strong> приоритет, проект, теги, срок, будильник (повторяется каждые 8 сек до нажатия «Принято»), дублирование ветки, архив шаблонов и режим секретности (глаз в шапке).</li>
+          <li><strong>Копирование и удаление:</strong> кнопка скрытия клавиатуры копирует текст задачи в буфер; длинный свайп влево открывает кнопку удаления.</li>
+          <li><strong>Поиск и фильтры:</strong> обычный ввод ищет везде, <code>&amp;проект</code> — только по проектам, <code>#тег</code> — только по тегам.</li>
+          <li><strong>Памятные даты (📅 Даты):</strong> дни рождения и регулярные платежи (ежедневно, по дням недели, числам месяца, датам года) с группировкой и напоминаниями.</li>
         </ul>
+
       </div>
 
       <div class="toolbar">
+        <button id="tasksModeBtn" class="hidden" title="Вернуться к списку задач">📋 Задачи</button>
         <button id="groupProjectsBtn">📁 По проектам</button>
+        <button id="datesGroupToggleBtn" class="hidden" title="Группировать даты по категориям">📁 По группам</button>
         <button id="archiveModeBtn" title="Показать или скрыть архив шаблонов">📦 Архив</button>
         <button id="datesModeBtn" title="Памятные даты и регулярные платежи">📅 Даты</button>
-		<button id="expandAllBtn">Развернуть</button>
+        <button id="expandAllBtn">Развернуть</button>
         <button id="collapseAllBtn">Свернуть</button>
-        <button id="fontSizeBtn" title="Изменить размер шрифта задач">Аа 16</button>
-        <button id="secretToggleBtn" title="Показать или скрыть секретные задачи">👁️</button>
-		
+        <button id="fontSizeBtn" title="Изменить размер шрифта">Аа 16</button>
+        <button id="secretToggleBtn" title="Показать или скрыть секретные задачи">🙈</button>
         <select id="projectFilterSelect" class="filter-select" title="Фильтр по проекту">
           <option value="">Все проекты</option>
         </select>
@@ -1270,6 +1273,7 @@
           <option value="">Все теги</option>
         </select>
       </div>
+
 
       <div class="search-box">
         <input type="text" id="searchInput" placeholder="Поиск: текст, &проект, #тег..." />
@@ -1300,16 +1304,17 @@
         <button id="bottomAddBtn" class="bottom-add-btn" title="Добавить задачу">+</button>
         <button id="bottomHomeBtn" class="bottom-home-btn hidden" title="Вернуться во все задачи">🏠</button>
       </div>
-            <section id="datesSection" class="dates-section hidden">
+      
+	  <section id="datesSection" class="dates-section hidden">
         <div class="dates-header-bar">
           <div class="dates-header-title">📅 Памятные даты</div>
           <div class="dates-header-actions">
-            <button type="button" id="datesGroupToggleBtn" title="Группировать даты по группам">📁 По группам</button>
             <button type="button" id="addDateOpenBtn" class="sheet-close-btn">+ Добавить</button>
           </div>
         </div>
         <div id="datesListContainer"></div>
       </section>
+
 
     </div>
   </div>
@@ -1988,8 +1993,31 @@
       return li;
     }
 
+    function updateToolbarVisibilityForMode() {
+      const isDates = Boolean(showDatesMode);
+      const searchBox = document.querySelector(".search-box");
+
+      // Кнопки, видимые ТОЛЬКО в режиме «Даты»
+      document.getElementById("tasksModeBtn").classList.toggle("hidden", !isDates);
+      document.getElementById("datesGroupToggleBtn").classList.toggle("hidden", !isDates);
+
+      // Кнопки и поиск, видимые ТОЛЬКО в режиме «Задачи»
+      document.getElementById("groupProjectsBtn").classList.toggle("hidden", isDates);
+      document.getElementById("archiveModeBtn").classList.toggle("hidden", isDates);
+      document.getElementById("datesModeBtn").classList.toggle("hidden", isDates);
+      document.getElementById("expandAllBtn").classList.toggle("hidden", isDates);
+      document.getElementById("collapseAllBtn").classList.toggle("hidden", isDates);
+      document.getElementById("secretToggleBtn").classList.toggle("hidden", isDates);
+      document.getElementById("projectFilterSelect").classList.toggle("hidden", isDates);
+      document.getElementById("tagFilterSelect").classList.toggle("hidden", isDates);
+      if (searchBox) searchBox.classList.toggle("hidden", isDates);
+    }
+
+
     function render() {
-      renderBreadcrumbs();
+      
+	  updateToolbarVisibilityForMode();
+	  renderBreadcrumbs();
 	  
       const taskContainer = document.getElementById("taskContainer");
       const bottomAddWrap = document.querySelector(".bottom-add-wrap");
@@ -3244,23 +3272,7 @@
       else badge.textContent = `${info.diffDays} дн.`;
       actions.appendChild(badge);
 
-      if ((item.repeat || "yearly") !== "once") {
-        const doneCycleBtn = document.createElement("button");
-        doneCycleBtn.type = "button";
-        doneCycleBtn.className = "date-mini-btn";
-        doneCycleBtn.textContent = "✓";
-        doneCycleBtn.title = "Отметить выполненным в этом периоде";
-        doneCycleBtn.onclick = () => {
-          item.doneCycleKey = info.cycleKey;
-          item.remAckKey = "";
-          item.remSnoozeUntil = 0;
-          saveData();
-          renderMemorableDates();
-          checkAndRenderReminders();
-        };
-        actions.appendChild(doneCycleBtn);
-      }
-
+      
       const editBtn = document.createElement("button");
       editBtn.type = "button";
       editBtn.className = "date-mini-btn";
@@ -3277,7 +3289,7 @@
       return swipeWrap;
     }
 
-    function renderMemorableDates() {
+        function renderMemorableDates() {
       const container = document.getElementById("datesListContainer");
       if (!container) return;
       container.innerHTML = "";
@@ -3312,24 +3324,14 @@
           const header = document.createElement("div");
           header.className = "date-group-header";
 
+          // Слева: название группы
           const titleWrap = document.createElement("div");
           titleWrap.className = "date-group-title";
-          const arrow = document.createElement("span");
-          arrow.textContent = isCollapsed ? "▶" : "▼";
           const nameSpan = document.createElement("span");
-          nameSpan.textContent = `${groupName} (${entries.length})`;
-          titleWrap.appendChild(arrow);
+          nameSpan.textContent = `📁 ${groupName} (${entries.length})`;
           titleWrap.appendChild(nameSpan);
 
-          titleWrap.onclick = () => {
-            if (collapsedDateGroups.has(groupName)) {
-              collapsedDateGroups.delete(groupName);
-            } else {
-              collapsedDateGroups.add(groupName);
-            }
-            renderMemorableDates();
-          };
-
+          // Справа: сначала кнопка «+», затем в крайнем правом углу — стрелка сворачивания
           const controls = document.createElement("div");
           controls.className = "date-group-controls";
 
@@ -3344,9 +3346,27 @@
             openDateModal(null, targetGroup);
           };
 
+          const arrowSpan = document.createElement("span");
+          arrowSpan.className = "project-header-arrow";
+          arrowSpan.style.marginLeft = "6px";
+          arrowSpan.textContent = isCollapsed ? "▶" : "▼";
+
           controls.appendChild(addInGroupBtn);
+          controls.appendChild(arrowSpan);
+
           header.appendChild(titleWrap);
           header.appendChild(controls);
+
+          // Клик по всей плашке заголовка сворачивает или разворачивает группу
+          header.onclick = () => {
+            if (collapsedDateGroups.has(groupName)) {
+              collapsedDateGroups.delete(groupName);
+            } else {
+              collapsedDateGroups.add(groupName);
+            }
+            renderMemorableDates();
+          };
+
           groupBox.appendChild(header);
 
           if (!isCollapsed) {
@@ -3367,8 +3387,17 @@
     document.getElementById("datesGroupToggleBtn").onclick = function () {
       groupDatesByCategory = !groupDatesByCategory;
       this.classList.toggle("active", groupDatesByCategory);
+      if (groupDatesByCategory) {
+        // При включении режима «По группам» сразу сворачиваем все группы
+        collapsedDateGroups.clear();
+        memorableDates.forEach(item => {
+          const gName = (item.group || "").trim() || "Без группы";
+          collapsedDateGroups.add(gName);
+        });
+      }
       renderMemorableDates();
     };
+
 
 
         function updateDateScheduleVisibility(repeat) {
@@ -3526,6 +3555,14 @@
       }
       render();
     };
+
+    document.getElementById("tasksModeBtn").onclick = () => {
+      showDatesMode = false;
+      const datesBtn = document.getElementById("datesModeBtn");
+      if (datesBtn) datesBtn.classList.remove("active");
+      render();
+    };
+
 
     document.getElementById("addDateOpenBtn").onclick = () => openDateModal(null, "");
     document.getElementById("dateModalCloseBtn").onclick = closeDateModal;
