@@ -2025,14 +2025,14 @@
       const found = findTaskAndParent(treeData, targetId);
       if (!found) return;
       const newTask = normalizeTask({
-        text: "",
-        project: found.task.project || ""
+        text: ""
       });
       found.list.splice(found.index + 1, 0, newTask);
       saveData();
       render();
       focusTaskById(newTask.id);
     }
+
 
     function setAllCollapsed(nodes, state) {
       for (const n of nodes) {
