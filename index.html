@@ -1257,9 +1257,9 @@
       </div>
 
       <div class="toolbar">
-        <button id="tasksModeBtn" class="hidden" title="Вернуться к списку задач">📋 Задачи</button>
-        <button id="groupProjectsBtn">📁 По проектам</button>
         <button id="datesGroupToggleBtn" class="hidden" title="Группировать даты по категориям">📁 По группам</button>
+		<button id="tasksModeBtn" class="hidden" title="Вернуться к списку задач">📋 Задачи</button>
+        <button id="groupProjectsBtn">📁 По проектам</button>
         <button id="archiveModeBtn" title="Показать или скрыть архив шаблонов">📦 Архив</button>
         <button id="datesModeBtn" title="Памятные даты и регулярные платежи">📅 Даты</button>
         <button id="expandAllBtn">Развернуть</button>
@@ -1526,7 +1526,7 @@
 
     let treeData = [];
     let zoomedTaskId = null;
-    let groupByProjects = false;
+    let groupByProjects = true;
     let showArchiveMode = false;
     let showSecretTasks = false;
     let collapsedProjectGroups = new Set();
@@ -1535,7 +1535,7 @@
     let memorableDates = [];
     let showDatesMode = false;
     let editingDateId = null;
-    let groupDatesByCategory = false;
+    let groupDatesByCategory = true;
     let collapsedDateGroups = new Set();
 	
     let searchQuery = "";
@@ -2302,11 +2302,12 @@
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
-                    const parsed = JSON.parse(ev.target.result);
+          const parsed = JSON.parse(ev.target.result);
           if (Array.isArray(parsed)) {
             treeData = parsed.map(normalizeTask);
             zoomedTaskId = null;
             saveData();
+            collapseAllGroupsIfEnabled();
             render();
           } else if (parsed && Array.isArray(parsed.tasks)) {
             treeData = parsed.tasks.map(normalizeTask);
@@ -2315,10 +2316,12 @@
             }
             zoomedTaskId = null;
             saveData();
+            collapseAllGroupsIfEnabled();
             render();
           } else {
             alert("Неверный формат файла резервной копии.");
           }
+
         } catch (err) {
           alert("Не удалось прочитать JSON-файл.");
         }
@@ -4003,8 +4006,52 @@
 
     window.addEventListener("focus", recenterFocusedTask);
 	
+	    function collapseAllGroupsIfEnabled() {
+      if (groupByProjects) {
+        const grpProjBtn = document.getElementById("groupProjectsBtn");
+        if (grpProjBtn) grpProjBtn.classList.add("active");
+        collapsedProjectGroups.clear();
+        filterTree(treeData).forEach(node => {
+          const proj = (node.project || "").trim() || "Без проекта";
+          collapsedProjectGroups.add(proj);
+        });
+      }
+      if (groupDatesByCategory) {
+        const grpDatesBtn = document.getElementById("datesGroupToggleBtn");
+        if (grpDatesBtn) grpDatesBtn.classList.add("active");
+        collapsedDateGroups.clear();
+        memorableDates.forEach(item => {
+          const gName = (item.group || "").trim() || "Без группы";
+          collapsedDateGroups.add(gName);
+        });
+      }
+    }
+
+	
     // Первый запуск
     loadData();
+	
+	 // По умолчанию при старте включаем группировку и сворачиваем все проекты и группы дат
+    if (groupByProjects) {
+      const grpProjBtn = document.getElementById("groupProjectsBtn");
+      if (grpProjBtn) grpProjBtn.classList.add("active");
+      filterTree(treeData).forEach(node => {
+        const proj = (node.project || "").trim() || "Без проекта";
+        collapsedProjectGroups.add(proj);
+      });
+    }
+
+    if (groupDatesByCategory) {
+      const grpDatesBtn = document.getElementById("datesGroupToggleBtn");
+      if (grpDatesBtn) grpDatesBtn.classList.add("active");
+      memorableDates.forEach(item => {
+        const gName = (item.group || "").trim() || "Без группы";
+        collapsedDateGroups.add(gName);
+      });
+    }
+	
+	collapseAllGroupsIfEnabled();
+	
     render();
 	
     checkAndRenderReminders();
