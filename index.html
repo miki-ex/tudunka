@@ -1013,6 +1013,98 @@
       border-radius: 7px;
     }
 
+    .dates-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dates-header-actions button.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .date-group-box {
+      margin-bottom: 12px;
+    }
+
+    .date-group-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #e2ebf4;
+      border: 1px solid #c9d9ea;
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .date-group-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .date-group-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .date-group-add-btn {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid #b8cde0;
+      color: var(--accent-dark);
+    }
+
+    .weekdays-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .weekday-pill {
+      padding: 7px 0;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .weekday-pill.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .date-swipe-item {
+      margin-bottom: 6px;
+    }
+
+    .date-swipe-item .date-card {
+      margin-bottom: 0;
+    }
+
+
+
 	.hidden {
 	display: none !important; 
 	}
@@ -1208,13 +1300,17 @@
         <button id="bottomAddBtn" class="bottom-add-btn" title="Добавить задачу">+</button>
         <button id="bottomHomeBtn" class="bottom-home-btn hidden" title="Вернуться во все задачи">🏠</button>
       </div>
-      <section id="datesSection" class="dates-section hidden">
+            <section id="datesSection" class="dates-section hidden">
         <div class="dates-header-bar">
-          <div class="dates-header-title">📅 Памятные даты и платежи</div>
-          <button type="button" id="addDateOpenBtn" class="sheet-close-btn">+ Добавить</button>
+          <div class="dates-header-title">📅 Памятные даты</div>
+          <div class="dates-header-actions">
+            <button type="button" id="datesGroupToggleBtn" title="Группировать даты по группам">📁 По группам</button>
+            <button type="button" id="addDateOpenBtn" class="sheet-close-btn">+ Добавить</button>
+          </div>
         </div>
         <div id="datesListContainer"></div>
       </section>
+
     </div>
   </div>
 
@@ -1349,6 +1445,7 @@
   </div>
 
   <!-- Выдвижная панель добавления/редактирования памятной даты -->
+    <!-- Выдвижная панель добавления/редактирования памятной даты -->
   <div id="dateModalBackdrop" class="modal-backdrop hidden">
     <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="dateModalTitle">
       <div class="sheet-header">
@@ -1362,8 +1459,12 @@
       </div>
 
       <div class="sheet-group">
-        <label class="sheet-label" for="dateValueInput">Дата</label>
-        <input type="date" id="dateValueInput" class="sheet-input" />
+        <label class="sheet-label" for="dateGroupInput">Группа (не отображается на карточке)</label>
+        <div class="project-input-wrap">
+          <input type="text" id="dateGroupInput" class="sheet-input" placeholder="Например: Семья, Платежи, Здоровье..." />
+          <button type="button" id="dateClearGroupBtn" class="project-clear-btn" title="Очистить группу">×</button>
+        </div>
+        <div id="dateGroupSuggestions" class="tag-suggestions"></div>
       </div>
 
       <div class="sheet-group">
@@ -1371,19 +1472,46 @@
         <div id="dateRepeatGrid" class="pill-grid"></div>
       </div>
 
+      <!-- Динамический блок настройки расписания под выбранный период -->
+      <div id="dateScheduleConfigGroup" class="sheet-group">
+        <div id="dateOnceBox">
+          <label class="sheet-label" for="dateValueInput">Дата события</label>
+          <input type="date" id="dateValueInput" class="sheet-input" />
+        </div>
+
+        <div id="dateDailyBox" class="hidden" style="font-size:13px; color:var(--muted); padding:4px 0;">
+          Событие повторяется каждый день.
+        </div>
+
+        <div id="dateWeeklyBox" class="hidden">
+          <span class="sheet-label">Выберите дни недели</span>
+          <div id="dateWeekdaysGrid" class="weekdays-grid"></div>
+        </div>
+
+        <div id="dateMonthlyBox" class="hidden">
+          <label class="sheet-label" for="dateMonthDaysInput">Числа месяца (через запятую)</label>
+          <input type="text" id="dateMonthDaysInput" class="sheet-input" placeholder="Например: 10 или 5, 20, 31" />
+          <div style="font-size:11px; color:var(--muted); margin-top:4px;">Если числа нет в месяце (например, 31 февраля), возьмётся последний день месяца.</div>
+        </div>
+
+        <div id="dateYearlyBox" class="hidden">
+          <label class="sheet-label" for="dateYearDatesInput">Даты в году (ДД.ММ или ДД.ММ.ГГГГ через запятую)</label>
+          <input type="text" id="dateYearDatesInput" class="sheet-input" placeholder="Например: 15.05.1985 или 01.03, 01.09" />
+        </div>
+      </div>
+
       <div class="sheet-group">
         <label class="sheet-label" for="dateNoteInput">Заметка (необязательно)</label>
         <input type="text" id="dateNoteInput" class="sheet-input" placeholder="Например: тариф 550 ₽, номер телефона..." />
       </div>
-	  
-	  <div class="sheet-group">
+
+      <div class="sheet-group">
         <span class="sheet-label">Напомнить заранее</span>
         <div id="dateRemindDaysGrid" class="pill-grid"></div>
-       
       </div>
-	  
     </div>
   </div>
+
 
   <div id="copyToast" class="copy-toast">📋 Скопировано в буфер</div>
 
@@ -1402,6 +1530,8 @@
     let memorableDates = [];
     let showDatesMode = false;
     let editingDateId = null;
+    let groupDatesByCategory = false;
+    let collapsedDateGroups = new Set();
 	
     let searchQuery = "";
 	let activeTaskId = null;
@@ -2885,58 +3015,143 @@
       setArchiveMode(false);
     };
 
-    // --- Модуль «Памятные даты и регулярные платежи» ---
-    const DATE_REPEAT_MODES = [
-      { id: "yearly", label: "Ежегодно" },
-      { id: "monthly", label: "Ежемесячно" },
+        // --- Модуль «Памятные даты и регулярные платежи» ---
+    const DATE_REPEAT_MODES = new Array(
+      { id: "yearly", label: "Раз / несколько в год" },
+      { id: "monthly", label: "Раз / несколько в месяц" },
+      { id: "weekly", label: "Раз / несколько в неделю" },
+      { id: "daily", label: "Ежедневно" },
       { id: "once", label: "Один раз" }
-    ];
+    );
+
+    const WEEKDAY_NAMES = new Array(
+      { day: 1, label: "Пн" },
+      { day: 2, label: "Вт" },
+      { day: 3, label: "Ср" },
+      { day: 4, label: "Чт" },
+      { day: 5, label: "Пт" },
+      { day: 6, label: "Сб" },
+      { day: 0, label: "Вс" }
+    );
+
+    // Автоматически приводит старые и новые записи дат к единому формату
+    function normalizeDateItem(item) {
+      if (!item) return item;
+      if (typeof item.group !== "string") item.group = "";
+      if (!Array.isArray(item.weekDays)) item.weekDays = new Array(1);
+      if (!Array.isArray(item.monthDays)) {
+        const d = item.date ? Number(item.date.split("-")[2]) : 1;
+        item.monthDays = new Array(d || 1);
+      }
+      if (!Array.isArray(item.yearDates)) {
+        if (item.date && item.date.split("-").length === 3) {
+          const [y, m, d] = item.date.split("-");
+          item.yearDates = new Array(`${d}.${m}.${y}`);
+        } else {
+          item.yearDates = new Array();
+        }
+      }
+      return item;
+    }
+
+    function formatDateCycleKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
     function getNextDateOccurrence(item) {
-      if (!item || !item.date) return null;
-      const parts = item.date.split("-");
-      if (parts.length !== 3) return null;
-
-      const origYear = Number(parts[0]);
-      const origMonth = Number(parts[1]) - 1;
-      const origDay = Number(parts[2]);
+      if (!item) return null;
+      normalizeDateItem(item);
 
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const repeat = item.repeat || "yearly";
+      const doneKey = item.doneCycleKey || "";
 
       let targetDate = null;
+      let matchedOrigYear = null;
 
       if (repeat === "once") {
-        targetDate = new Date(origYear, origMonth, origDay);
-      } else if (repeat === "yearly") {
-        let year = today.getFullYear();
-        let candidate = new Date(year, origMonth, Math.min(origDay, new Date(year, origMonth + 1, 0).getDate()));
-        const currentCycleKey = `${year}`;
-        if (candidate < today || item.doneCycleKey === currentCycleKey) {
-          year += 1;
-          candidate = new Date(year, origMonth, Math.min(origDay, new Date(year, origMonth + 1, 0).getDate()));
+        if (!item.date) return null;
+        const parts = item.date.split("-");
+        if (parts.length !== 3) return null;
+        targetDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      } else if (repeat === "daily") {
+        const candidate = new Date(today);
+        if (doneKey === formatDateCycleKey(candidate)) {
+          candidate.setDate(candidate.getDate() + 1);
         }
         targetDate = candidate;
-      } else if (repeat === "monthly") {
-        let year = today.getFullYear();
-        let month = today.getMonth();
-        let candidate = new Date(year, month, Math.min(origDay, new Date(year, month + 1, 0).getDate()));
-        const currentCycleKey = `${year}-${String(month + 1).padStart(2, "0")}`;
-        if (candidate < today || item.doneCycleKey === currentCycleKey) {
-          month += 1;
-          if (month > 11) {
-            month = 0;
-            year += 1;
+      } else if (repeat === "weekly") {
+        const days = Array.isArray(item.weekDays) && item.weekDays.length > 0 ? item.weekDays : new Array(1);
+        for (let offset = 0; offset <= 14; offset++) {
+          const cand = new Date(today);
+          cand.setDate(today.getDate() + offset);
+          if (days.includes(cand.getDay())) {
+            if (doneKey === formatDateCycleKey(cand)) continue;
+            targetDate = cand;
+            break;
           }
-          candidate = new Date(year, month, Math.min(origDay, new Date(year, month + 1, 0).getDate()));
         }
-        targetDate = candidate;
+      } else if (repeat === "monthly") {
+        const mDays = Array.isArray(item.monthDays) && item.monthDays.length > 0 ? item.monthDays : new Array(1);
+        let bestCand = null;
+        // Проверяем текущий и два следующих месяца, чтобы гарантированно найти ближайшее число
+        for (let mOffset = 0; mOffset <= 2; mOffset++) {
+          const year = today.getFullYear() + Math.floor((today.getMonth() + mOffset) / 12);
+          const month = (today.getMonth() + mOffset) % 12;
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+          for (const rawDay of mDays) {
+            const clampedDay = Math.max(1, Math.min(Number(rawDay) || 1, daysInMonth));
+            const cand = new Date(year, month, clampedDay);
+            if (cand < today) continue;
+            if (doneKey === formatDateCycleKey(cand)) continue;
+            if (!bestCand || cand < bestCand) {
+              bestCand = cand;
+            }
+          }
+          if (bestCand) break;
+        }
+        targetDate = bestCand;
+      } else if (repeat === "yearly") {
+        const yList = Array.isArray(item.yearDates) && item.yearDates.length > 0 ? item.yearDates : new Array();
+        let bestCand = null;
+        let bestYear = null;
+
+        for (const str of yList) {
+          const parts = str.trim().split(".");
+          if (parts.length < 2) continue;
+          const day = Number(parts[0]);
+          const month = Number(parts[1]) - 1;
+          const origY = parts.length === 3 && parts[2].length === 4 ? Number(parts[2]) : null;
+          if (isNaN(day) || isNaN(month) || month < 0 || month > 11) continue;
+
+          for (let yOffset = 0; yOffset <= 1; yOffset++) {
+            const year = today.getFullYear() + yOffset;
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const clampedDay = Math.max(1, Math.min(day, daysInMonth));
+            const cand = new Date(year, month, clampedDay);
+            if (cand < today) continue;
+            if (doneKey === formatDateCycleKey(cand)) continue;
+            if (!bestCand || cand < bestCand) {
+              bestCand = cand;
+              bestYear = origY;
+            }
+            break;
+          }
+        }
+        targetDate = bestCand;
+        matchedOrigYear = bestYear;
       }
 
+      if (!targetDate) return null;
+
       const diffDays = Math.round((targetDate - today) / (1000 * 60 * 60 * 24));
-      const yearsDiff = repeat === "yearly" && origYear > 1900 && targetDate.getFullYear() > origYear
-        ? targetDate.getFullYear() - origYear
+      const yearsDiff = repeat === "yearly" && matchedOrigYear && matchedOrigYear > 1900 && targetDate.getFullYear() > matchedOrigYear
+        ? targetDate.getFullYear() - matchedOrigYear
         : null;
 
       const formattedDate = targetDate.toLocaleDateString("ru-RU", {
@@ -2945,7 +3160,121 @@
         year: "numeric"
       });
 
-      return { targetDate, diffDays, yearsDiff, formattedDate };
+      const cycleKey = formatDateCycleKey(targetDate);
+
+      return { targetDate, diffDays, yearsDiff, formattedDate, cycleKey };
+    }
+
+
+        function formatScheduleSummary(item) {
+      const rep = item.repeat || "yearly";
+      if (rep === "daily") return "Ежедневно";
+      if (rep === "once") return "Разово";
+      if (rep === "weekly") {
+        const names = new Array("Вс", "Пн", "Вт", "Ср", "Чт", "Пт", "Сб");
+        const order = new Array(1, 2, 3, 4, 5, 6, 0);
+        const sorted = (item.weekDays || new Array()).slice().sort((a, b) => order.indexOf(a) - order.indexOf(b));
+        return "Еженедельно (" + sorted.map(d => names[d]).join(", ") + ")";
+      }
+      if (rep === "monthly") {
+        return "Ежемесячно (" + (item.monthDays || new Array()).join(", ") + "-го)";
+      }
+      if (rep === "yearly") {
+        return "Ежегодно (" + (item.yearDates || new Array()).join(", ") + ")";
+      }
+      return "";
+    }
+
+    function createMemorableDateCard(item, info) {
+      const swipeWrap = document.createElement("div");
+      swipeWrap.className = "swipe-wrapper date-swipe-item";
+
+      const deleteBg = document.createElement("div");
+      deleteBg.className = "swipe-delete-bg";
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.type = "button";
+      deleteBtn.className = "swipe-delete-btn";
+      deleteBtn.title = "Удалить дату";
+      deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+      deleteBtn.onpointerdown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        memorableDates = memorableDates.filter(d => d.id !== item.id);
+        openedSwipeWrap = null;
+        saveData();
+        renderMemorableDates();
+        checkAndRenderReminders();
+      };
+
+      deleteBg.appendChild(deleteBtn);
+      swipeWrap.appendChild(deleteBg);
+
+      const card = document.createElement("div");
+      card.className = "date-card task-row";
+      if (info.diffDays === 0) card.classList.add("today");
+      else if (info.diffDays > 0 && info.diffDays <= 3) card.classList.add("soon");
+
+      const main = document.createElement("div");
+      main.className = "date-card-main";
+
+      const title = document.createElement("div");
+      title.className = "date-card-title";
+      title.textContent = item.title || "Без названия";
+      main.appendChild(title);
+
+      const sub = document.createElement("div");
+      sub.className = "date-card-sub";
+
+      let metaText = `${info.formattedDate} · ${formatScheduleSummary(item)}`;
+      if (info.yearsDiff) metaText += ` (${info.yearsDiff} л.)`;
+      if (item.note) metaText += ` · ${item.note}`;
+      sub.textContent = metaText;
+      main.appendChild(sub);
+
+      const actions = document.createElement("div");
+      actions.className = "date-card-actions";
+
+      const badge = document.createElement("span");
+      badge.className = "date-countdown-badge";
+      if (info.diffDays === 0) badge.textContent = "Сегодня!";
+      else if (info.diffDays === 1) badge.textContent = "Завтра";
+      else if (info.diffDays > 1) badge.textContent = `Через ${info.diffDays} дн.`;
+      else badge.textContent = `${info.diffDays} дн.`;
+      actions.appendChild(badge);
+
+      if ((item.repeat || "yearly") !== "once") {
+        const doneCycleBtn = document.createElement("button");
+        doneCycleBtn.type = "button";
+        doneCycleBtn.className = "date-mini-btn";
+        doneCycleBtn.textContent = "✓";
+        doneCycleBtn.title = "Отметить выполненным в этом периоде";
+        doneCycleBtn.onclick = () => {
+          item.doneCycleKey = info.cycleKey;
+          item.remAckKey = "";
+          item.remSnoozeUntil = 0;
+          saveData();
+          renderMemorableDates();
+          checkAndRenderReminders();
+        };
+        actions.appendChild(doneCycleBtn);
+      }
+
+      const editBtn = document.createElement("button");
+      editBtn.type = "button";
+      editBtn.className = "date-mini-btn";
+      editBtn.textContent = "✎";
+      editBtn.title = "Редактировать";
+      editBtn.onclick = () => openDateModal(item.id);
+      actions.appendChild(editBtn);
+
+      card.appendChild(main);
+      card.appendChild(actions);
+      swipeWrap.appendChild(card);
+
+      attachSwipeHandlers(swipeWrap, card);
+      return swipeWrap;
     }
 
     function renderMemorableDates() {
@@ -2961,86 +3290,144 @@
       if (enriched.length === 0) {
         const empty = document.createElement("div");
         empty.style.cssText = "text-align:center; color:var(--muted); padding:24px 12px; font-size:14px;";
-        empty.textContent = "Пока нет памятных дат. Нажмите «+ Добавить», чтобы сохранить день рождения или дату регулярного платежа.";
+        empty.textContent = "Пока нет памятных дат. Нажмите «+ Добавить», чтобы сохранить событие или регулярный платёж.";
         container.appendChild(empty);
         return;
       }
 
-      const repeatLabels = { yearly: "Ежегодно", monthly: "Ежемесячно", once: "Разово" };
+      if (groupDatesByCategory) {
+        const groups = new Map();
+        enriched.forEach(entry => {
+          const gName = (entry.item.group || "").trim() || "Без группы";
+          if (!groups.has(gName)) groups.set(gName, new Array());
+          groups.get(gName).push(entry);
+        });
 
-      enriched.forEach(({ item, info }) => {
-        const card = document.createElement("div");
-        card.className = "date-card";
-        if (info.diffDays === 0) card.classList.add("today");
-        else if (info.diffDays > 0 && info.diffDays <= 3) card.classList.add("soon");
+        groups.forEach((entries, groupName) => {
+          const groupBox = document.createElement("div");
+          groupBox.className = "date-group-box";
 
-        const main = document.createElement("div");
-        main.className = "date-card-main";
+          const isCollapsed = collapsedDateGroups.has(groupName);
 
-        const title = document.createElement("div");
-        title.className = "date-card-title";
-        title.textContent = item.title || "Без названия";
-        main.appendChild(title);
+          const header = document.createElement("div");
+          header.className = "date-group-header";
 
-        const sub = document.createElement("div");
-        sub.className = "date-card-sub";
+          const titleWrap = document.createElement("div");
+          titleWrap.className = "date-group-title";
+          const arrow = document.createElement("span");
+          arrow.textContent = isCollapsed ? "▶" : "▼";
+          const nameSpan = document.createElement("span");
+          nameSpan.textContent = `${groupName} (${entries.length})`;
+          titleWrap.appendChild(arrow);
+          titleWrap.appendChild(nameSpan);
 
-        let metaText = `${info.formattedDate} · ${repeatLabels[item.repeat || "yearly"]}`;
-        if (info.yearsDiff) metaText += ` (${info.yearsDiff} л.)`;
-        if (item.note) metaText += ` · ${item.note}`;
-        sub.textContent = metaText;
-        main.appendChild(sub);
-
-        const actions = document.createElement("div");
-        actions.className = "date-card-actions";
-
-        const badge = document.createElement("span");
-        badge.className = "date-countdown-badge";
-        if (info.diffDays === 0) badge.textContent = "Сегодня!";
-        else if (info.diffDays === 1) badge.textContent = "Завтра";
-        else if (info.diffDays > 1) badge.textContent = `Через ${info.diffDays} дн.`;
-        else badge.textContent = `${info.diffDays} дн.`;
-        actions.appendChild(badge);
-
-        if ((item.repeat || "yearly") !== "once") {
-          const doneCycleBtn = document.createElement("button");
-          doneCycleBtn.type = "button";
-          doneCycleBtn.className = "date-mini-btn";
-          doneCycleBtn.textContent = "✓";
-          doneCycleBtn.title = "Отметить выполненным в этом периоде";
-          doneCycleBtn.onclick = () => {
-            const y = info.targetDate.getFullYear();
-            const m = String(info.targetDate.getMonth() + 1).padStart(2, "0");
-            item.doneCycleKey = item.repeat === "monthly" ? `${y}-${m}` : `${y}`;
-            saveData();
+          titleWrap.onclick = () => {
+            if (collapsedDateGroups.has(groupName)) {
+              collapsedDateGroups.delete(groupName);
+            } else {
+              collapsedDateGroups.add(groupName);
+            }
             renderMemorableDates();
           };
-          actions.appendChild(doneCycleBtn);
-        }
 
-        const editBtn = document.createElement("button");
-        editBtn.type = "button";
-        editBtn.className = "date-mini-btn";
-        editBtn.textContent = "✎";
-        editBtn.title = "Редактировать";
-        editBtn.onclick = () => openDateModal(item.id);
-        actions.appendChild(editBtn);
+          const controls = document.createElement("div");
+          controls.className = "date-group-controls";
 
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.className = "date-mini-btn";
-        delBtn.textContent = "×";
-        delBtn.title = "Удалить дату";
-        delBtn.onclick = () => {
-          memorableDates = memorableDates.filter(d => d.id !== item.id);
+          const addInGroupBtn = document.createElement("button");
+          addInGroupBtn.type = "button";
+          addInGroupBtn.className = "date-group-add-btn";
+          addInGroupBtn.textContent = "+";
+          addInGroupBtn.title = "Добавить дату в группу «" + groupName + "»";
+          addInGroupBtn.onclick = (e) => {
+            e.stopPropagation();
+            const targetGroup = groupName === "Без группы" ? "" : groupName;
+            openDateModal(null, targetGroup);
+          };
+
+          controls.appendChild(addInGroupBtn);
+          header.appendChild(titleWrap);
+          header.appendChild(controls);
+          groupBox.appendChild(header);
+
+          if (!isCollapsed) {
+            entries.forEach(({ item, info }) => {
+              groupBox.appendChild(createMemorableDateCard(item, info));
+            });
+          }
+
+          container.appendChild(groupBox);
+        });
+      } else {
+        enriched.forEach(({ item, info }) => {
+          container.appendChild(createMemorableDateCard(item, info));
+        });
+      }
+    }
+
+    document.getElementById("datesGroupToggleBtn").onclick = function () {
+      groupDatesByCategory = !groupDatesByCategory;
+      this.classList.toggle("active", groupDatesByCategory);
+      renderMemorableDates();
+    };
+
+
+        function updateDateScheduleVisibility(repeat) {
+      document.getElementById("dateOnceBox").classList.toggle("hidden", repeat !== "once");
+      document.getElementById("dateDailyBox").classList.toggle("hidden", repeat !== "daily");
+      document.getElementById("dateWeeklyBox").classList.toggle("hidden", repeat !== "weekly");
+      document.getElementById("dateMonthlyBox").classList.toggle("hidden", repeat !== "monthly");
+      document.getElementById("dateYearlyBox").classList.toggle("hidden", repeat !== "yearly");
+    }
+
+    function renderDateWeekdaysPills(item) {
+      const grid = document.getElementById("dateWeekdaysGrid");
+      if (!grid) return;
+      grid.innerHTML = "";
+      const selected = Array.isArray(item.weekDays) ? item.weekDays : new Array(1);
+
+      WEEKDAY_NAMES.forEach(w => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "weekday-pill" + (selected.includes(w.day) ? " selected" : "");
+        btn.textContent = w.label;
+        btn.onclick = () => {
+          if (!Array.isArray(item.weekDays)) item.weekDays = new Array();
+          if (item.weekDays.includes(w.day)) {
+            if (item.weekDays.length > 1) {
+              item.weekDays = item.weekDays.filter(d => d !== w.day);
+            }
+          } else {
+            item.weekDays.push(w.day);
+          }
+          item.doneCycleKey = "";
           saveData();
-          renderMemorableDates();
+          renderDateWeekdaysPills(item);
         };
-        actions.appendChild(delBtn);
+        grid.appendChild(btn);
+      });
+    }
 
-        card.appendChild(main);
-        card.appendChild(actions);
-        container.appendChild(card);
+    function renderDateGroupSuggestions(item) {
+      const box = document.getElementById("dateGroupSuggestions");
+      if (!box) return;
+      box.innerHTML = "";
+      const groupsSet = new Set();
+      memorableDates.forEach(d => {
+        if (d.group && d.group.trim()) groupsSet.add(d.group.trim());
+      });
+      const current = (item.group || "").trim();
+      Array.from(groupsSet).sort().filter(g => g !== current).forEach(grp => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tag-suggest-btn";
+        btn.textContent = "📁 " + grp;
+        btn.onclick = () => {
+          item.group = grp;
+          document.getElementById("dateGroupInput").value = grp;
+          saveData();
+          renderDateGroupSuggestions(item);
+        };
+        box.appendChild(btn);
       });
     }
 
@@ -3059,41 +3446,56 @@
             item.doneCycleKey = "";
             saveData();
             renderDateRepeatPills(mode.id);
+            updateDateScheduleVisibility(mode.id);
           }
         };
         grid.appendChild(btn);
       });
     }
 
-    function openDateModal(dateId = null) {
+    function openDateModal(dateId = null, presetGroup = "") {
       blurActiveTask();
       let item = dateId ? memorableDates.find(d => d.id === dateId) : null;
 
       if (!item) {
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const now = new Date();
+        const todayStr = formatDateCycleKey(now);
+        const dd = String(now.getDate()).padStart(2, "0");
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
         item = {
           id: "d_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
           title: "",
+          group: presetGroup || "",
           date: todayStr,
           repeat: "yearly",
+          weekDays: new Array(now.getDay()),
+          monthDays: new Array(now.getDate()),
+          yearDates: new Array(`${dd}.${mm}`),
           note: "",
-		  remindBeforeDays: 1,
-		  remAckKey: "",
+          remindBeforeDays: 1,
+          remAckKey: "",
           doneCycleKey: ""
         };
         memorableDates.push(item);
         document.getElementById("dateModalTitle").textContent = "Новая памятная дата";
       } else {
+        normalizeDateItem(item);
         document.getElementById("dateModalTitle").textContent = "Редактировать дату";
       }
 
       editingDateId = item.id;
       document.getElementById("dateTitleInput").value = item.title || "";
+      document.getElementById("dateGroupInput").value = item.group || "";
       document.getElementById("dateValueInput").value = item.date || "";
+      document.getElementById("dateMonthDaysInput").value = (item.monthDays || new Array()).join(", ");
+      document.getElementById("dateYearDatesInput").value = (item.yearDates || new Array()).join(", ");
       document.getElementById("dateNoteInput").value = item.note || "";
-      renderDateRepeatPills(item.repeat || "yearly");
 
-	  renderDateRemindDaysPills(item.remindBeforeDays !== undefined ? item.remindBeforeDays : 1);
+      renderDateGroupSuggestions(item);
+      renderDateRepeatPills(item.repeat || "yearly");
+      updateDateScheduleVisibility(item.repeat || "yearly");
+      renderDateWeekdaysPills(item);
+      renderDateRemindDaysPills(item.remindBeforeDays !== undefined ? item.remindBeforeDays : 1);
 
       document.getElementById("dateModalBackdrop").classList.remove("hidden");
       document.body.classList.add("modal-open");
@@ -3111,6 +3513,7 @@
       document.getElementById("dateModalBackdrop").classList.add("hidden");
       saveData();
       renderMemorableDates();
+      checkAndRenderReminders();
     }
 
     document.getElementById("datesModeBtn").onclick = () => {
@@ -3124,7 +3527,7 @@
       render();
     };
 
-    document.getElementById("addDateOpenBtn").onclick = () => openDateModal(null);
+    document.getElementById("addDateOpenBtn").onclick = () => openDateModal(null, "");
     document.getElementById("dateModalCloseBtn").onclick = closeDateModal;
 
     document.getElementById("dateModalBackdrop").onclick = (e) => {
@@ -3136,15 +3539,55 @@
       if (item) { item.title = e.target.value; saveData(); }
     };
 
+    document.getElementById("dateGroupInput").oninput = (e) => {
+      const item = memorableDates.find(d => d.id === editingDateId);
+      if (item) { item.group = e.target.value; saveData(); }
+    };
+
+    document.getElementById("dateClearGroupBtn").onclick = () => {
+      const item = memorableDates.find(d => d.id === editingDateId);
+      if (item) {
+        item.group = "";
+        document.getElementById("dateGroupInput").value = "";
+        saveData();
+        renderDateGroupSuggestions(item);
+      }
+    };
+
     document.getElementById("dateValueInput").onchange = (e) => {
       const item = memorableDates.find(d => d.id === editingDateId);
       if (item) { item.date = e.target.value; item.doneCycleKey = ""; saveData(); }
+    };
+
+    document.getElementById("dateMonthDaysInput").oninput = (e) => {
+      const item = memorableDates.find(d => d.id === editingDateId);
+      if (!item) return;
+      const nums = e.target.value
+        .split(",")
+        .map(s => parseInt(s.trim(), 10))
+        .filter(n => !isNaN(n) && n >= 1 && n <= 31);
+      item.monthDays = nums.length > 0 ? Array.from(new Set(nums)).sort((a, b) => a - b) : new Array(1);
+      item.doneCycleKey = "";
+      saveData();
+    };
+
+    document.getElementById("dateYearDatesInput").oninput = (e) => {
+      const item = memorableDates.find(d => d.id === editingDateId);
+      if (!item) return;
+      const parts = e.target.value
+        .split(",")
+        .map(s => s.trim())
+        .filter(s => /^\d{1,2}\.\d{1,2}(\.\d{4})?$/.test(s));
+      item.yearDates = parts;
+      item.doneCycleKey = "";
+      saveData();
     };
 
     document.getElementById("dateNoteInput").oninput = (e) => {
       const item = memorableDates.find(d => d.id === editingDateId);
       if (item) { item.note = e.target.value; saveData(); }
     };
+
 
 	    // --- Звуковой генератор (Web Audio API) и экспорт в календарь (.ics) ---
     const SOUND_ENABLED_KEY = "tudunka_sound_enabled";
@@ -3361,12 +3804,13 @@
               : info.diffDays === 1
                 ? "Завтра"
                 : `Через ${info.diffDays} дн.`;
-            dueList.push({
+                        dueList.push({
               type: "date",
               id: item.id,
               title: item.title || "Памятная дата",
               subtitle: `Памятная дата · ${whenText} (${info.formattedDate})`,
               ackKey: ackKey,
+              cycleKey: info.cycleKey,
               ref: item
             });
           }
@@ -3439,11 +3883,14 @@
           if (entry.type === "task") {
             entry.ref.remDate = "";
             entry.ref.remTime = "";
+          } else if (entry.type === "date" && entry.cycleKey) {
+            entry.ref.doneCycleKey = entry.cycleKey;
           }
           saveData();
           checkAndRenderReminders();
           render();
         };
+
 
         acts.appendChild(snoozeBtn);
         acts.appendChild(okBtn);
