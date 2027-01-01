@@ -169,6 +169,25 @@
       border-color: var(--accent);
     }
 
+    .mode-switch-group {
+      margin-left: auto;
+      display: inline-flex;
+      gap: 6px;
+    }
+
+    .toolbar button.mode-nav-btn {
+      background: #f0f5fa;
+      border: 1.5px solid #9ab4ce;
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    .toolbar button.mode-nav-btn:active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     .search-box {
       position: relative;
       margin-bottom: 0;
@@ -1407,12 +1426,9 @@
 
       <div class="toolbar">
         <button id="datesGroupToggleBtn" class="hidden" title="Группировать даты по категориям">📁 По группам</button>
-		<button id="tasksModeBtn" class="hidden" title="Вернуться к списку задач">📋 Задачи</button>
         <button id="groupProjectsBtn">📁 По проектам</button>
         <button id="archiveModeBtn" title="Показать или скрыть архив шаблонов">📦 Архив</button>
-        <button id="datesModeBtn" title="Памятные даты и регулярные платежи">📅 Даты</button>
-        <button id="crmModeBtn" title="Домашняя CRM: люди, контакты и поручения">👥 Люди</button>
-		<button id="expandAllBtn">Развернуть</button>
+        <button id="expandAllBtn">Развернуть</button>
         <button id="collapseAllBtn">Свернуть</button>
         <button id="fontSizeBtn" title="Изменить размер шрифта">Аа 16</button>
         <button id="secretToggleBtn" title="Показать или скрыть секретные задачи">🙈</button>
@@ -1426,7 +1442,13 @@
           <option value="">Все группы</option>
         </select>
 
+        <div class="mode-switch-group">
+          <button id="tasksModeBtn" class="mode-nav-btn hidden" title="Перейти в список задач">📋 Задачи</button>
+          <button id="datesModeBtn" class="mode-nav-btn" title="Перейти в памятные даты">📅 Даты</button>
+          <button id="crmModeBtn" class="mode-nav-btn" title="Перейти в домашнюю CRM">👥 Люди</button>
+        </div>
       </div>
+
 
 
       <div class="search-box">
@@ -1819,6 +1841,9 @@
         remTime: raw.remTime || "",
         remAckKey: raw.remAckKey || "",
         remSnoozeUntil: Number(raw.remSnoozeUntil) || 0,
+        crmPersonId: raw.crmPersonId || "",
+        crmEventId: raw.crmEventId || "",
+        crmSubtaskId: raw.crmSubtaskId || "",
         children: Array.isArray(raw.children) ? raw.children.map(normalizeTask) : []
       };
     }
@@ -2263,8 +2288,10 @@
       const isTasks = !isDates && !isCrm;
       const searchBox = document.querySelector(".search-box");
 
-      // Кнопка возврата в задачи видна в режимах «Даты» и «Люди (CRM)»
+      // В каждом режиме показываем кнопки перехода в два других режима
       document.getElementById("tasksModeBtn").classList.toggle("hidden", isTasks);
+      document.getElementById("datesModeBtn").classList.toggle("hidden", isDates);
+      document.getElementById("crmModeBtn").classList.toggle("hidden", isCrm);
 
       // Кнопки режима «Даты»
       document.getElementById("datesGroupToggleBtn").classList.toggle("hidden", !isDates);
@@ -2275,8 +2302,6 @@
       // Кнопки, видимые ТОЛЬКО в режиме «Задачи»
       document.getElementById("groupProjectsBtn").classList.toggle("hidden", !isTasks);
       document.getElementById("archiveModeBtn").classList.toggle("hidden", !isTasks);
-      document.getElementById("datesModeBtn").classList.toggle("hidden", !isTasks);
-      document.getElementById("crmModeBtn").classList.toggle("hidden", !isTasks);
       document.getElementById("expandAllBtn").classList.toggle("hidden", !isTasks);
       document.getElementById("collapseAllBtn").classList.toggle("hidden", !isTasks);
       document.getElementById("projectFilterSelect").classList.toggle("hidden", !isTasks);
@@ -2296,7 +2321,6 @@
         }
       }
     }
-
 
 
     function render() {
@@ -3224,13 +3248,34 @@
     }
 
 
+    function markLinkedCrmSubtaskCompleted(task) {
+      if (!task) return;
+      if (task.crmPersonId && task.crmEventId && task.crmSubtaskId) {
+        const person = crmPeople.find(p => p.id === task.crmPersonId);
+        const ev = person && Array.isArray(person.events)
+          ? person.events.find(e => e.id === task.crmEventId)
+          : null;
+        const st = ev && Array.isArray(ev.subtasks)
+          ? ev.subtasks.find(s => s.id === task.crmSubtaskId)
+          : null;
+        if (st) {
+          st.completed = true;
+        }
+      }
+      if (Array.isArray(task.children)) {
+        task.children.forEach(markLinkedCrmSubtaskCompleted);
+      }
+    }
+
     function deleteTaskById(id) {
       const found = findTaskAndParent(treeData, id);
       if (!found) return;
 
+      markLinkedCrmSubtaskCompleted(found.task);
+
       found.list.splice(found.index, 1);
       if (activeTaskId === id) {
-        blurActiveTask();
+        blurActiveTask(false);
       }
       if (zoomedTaskId === id) {
         zoomedTaskId = null;
@@ -3239,6 +3284,7 @@
       saveData();
       render();
     }
+
 
     document.addEventListener("touchstart", (e) => {
       if (openedSwipeWrap && !openedSwipeWrap.contains(e.target)) {
@@ -3865,31 +3911,20 @@
       checkAndRenderReminders();
     }
 
-        document.getElementById("datesModeBtn").onclick = () => {
-      showDatesMode = !showDatesMode;
-      document.getElementById("datesModeBtn").classList.toggle("active", showDatesMode);
-      if (showDatesMode) {
+	function switchAppMode(targetMode) {
+      showDatesMode = (targetMode === "dates");
+      showCrmMode = (targetMode === "crm");
+      if (targetMode !== "tasks") {
         showArchiveMode = false;
         const archBtn = document.getElementById("archiveModeBtn");
         if (archBtn) archBtn.classList.remove("active");
-
-        showCrmMode = false;
-        const crmBtn = document.getElementById("crmModeBtn");
-        if (crmBtn) crmBtn.classList.remove("active");
       }
       render();
-    };
+    }
 
 
-    document.getElementById("tasksModeBtn").onclick = () => {
-      showDatesMode = false;
-      showCrmMode = false;
-      const datesBtn = document.getElementById("datesModeBtn");
-      if (datesBtn) datesBtn.classList.remove("active");
-      const crmBtn = document.getElementById("crmModeBtn");
-      if (crmBtn) crmBtn.classList.remove("active");
-      render();
-    };
+    document.getElementById("tasksModeBtn").onclick = () => switchAppMode("tasks");
+    document.getElementById("datesModeBtn").onclick = () => switchAppMode("dates");
 
 
     document.getElementById("addDateOpenBtn").onclick = () => openDateModal(null, "");
@@ -4027,15 +4062,22 @@
     }
 
     function sendCrmSubtaskToMainTasks(person, eventItem, subItem) {
+      if (!subItem.id) {
+        subItem.id = "st_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+      }
       const prefix = `👤 ${person.name || "Контакт"}: `;
       const newTask = normalizeTask({
         text: prefix + subItem.text,
-        project: person.group ? `CRM: ${person.group}` : "CRM"
+        project: person.group ? `CRM: ${person.group}` : "CRM",
+        crmPersonId: person.id,
+        crmEventId: eventItem.id,
+        crmSubtaskId: subItem.id
       });
       treeData.push(newTask);
       saveData();
       showCopyToast("📋 Добавлено в общий список задач");
     }
+
 
     function renderCrmSection() {
       const container = document.getElementById("crmListContainer");
@@ -4279,10 +4321,15 @@
               delEvBtn.textContent = "×";
               delEvBtn.title = "Удалить событие";
               delEvBtn.onclick = () => {
+                const label = `${getCrmEventTypeLabel(ev.type)} от ${dateFormatted}`;
+                if (!confirm(`Удалить событие «${label}» вместе со всеми вложенными поручениями?`)) {
+                  return;
+                }
                 person.events = person.events.filter(x => x.id !== ev.id);
                 saveData();
                 renderCrmSection();
               };
+
 
               evBtns.appendChild(editEvBtn);
               evBtns.appendChild(delEvBtn);
@@ -4563,19 +4610,7 @@
     }
 
     // Обработчики кнопок и полей CRM
-    document.getElementById("crmModeBtn").onclick = () => {
-      showCrmMode = !showCrmMode;
-      document.getElementById("crmModeBtn").classList.toggle("active", showCrmMode);
-      if (showCrmMode) {
-        showDatesMode = false;
-        showArchiveMode = false;
-        const datesBtn = document.getElementById("datesModeBtn");
-        if (datesBtn) datesBtn.classList.remove("active");
-        const archBtn = document.getElementById("archiveModeBtn");
-        if (archBtn) archBtn.classList.remove("active");
-      }
-      render();
-    };
+    document.getElementById("crmModeBtn").onclick = () => switchAppMode("crm");
 
     document.getElementById("addPersonOpenBtn").onclick = () => openCrmPersonModal(null);
     document.getElementById("crmPersonModalCloseBtn").onclick = closeCrmPersonModal;
