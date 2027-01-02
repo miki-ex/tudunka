@@ -1694,10 +1694,15 @@
       <div id="remindersBanner" class="reminders-banner hidden">
         <div class="reminders-banner-header">
           <span>🔔 Напоминания</span>
-          <button type="button" id="testSoundBtn" class="reminder-act-btn" title="Проверить звук">🔊 Тест</button>
+          <div style="display:flex; gap:4px; flex-wrap:wrap; justify-content:flex-end;">
+            <button type="button" id="snoozeAll15mBtn" class="reminder-act-btn" title="Отложить текущие напоминания на 15 минут">⏰ +15м</button>
+            <button type="button" id="snoozeAll1dBtn" class="reminder-act-btn" title="Перенести напоминания на 1 сутки вперёд">📅 +1 день</button>
+            <button type="button" id="testSoundBtn" class="reminder-act-btn" title="Проверить звук">🔊 Тест</button>
+          </div>
         </div>
         <div id="remindersList"></div>
       </div>
+
 
 	  <div id="archiveBanner" class="archive-banner hidden">
         <span>📦 <strong>Режим архива:</strong> здесь хранятся скрытые эталонные шаблоны</span>
@@ -5632,6 +5637,13 @@
       return dueList;
     }
 
+    function addOneDayToDateStr(dateStr) {
+      const parts = (dateStr || "").split("-");
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]) + 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
     function checkAndRenderReminders() {
       const dueList = collectDueReminders();
       const banner = document.getElementById("remindersBanner");
@@ -5645,9 +5657,42 @@
         return;
       }
 
-
       banner.classList.remove("hidden");
       listBox.innerHTML = "";
+
+      // Кнопка в шапке баннера: отложить все текущие напоминания на 15 минут
+      const snooze15Btn = document.getElementById("snoozeAll15mBtn");
+      if (snooze15Btn) {
+        snooze15Btn.onclick = () => {
+          const untilTs = Date.now() + 15 * 60 * 1000;
+          dueList.forEach(entry => {
+            entry.ref.remSnoozeUntil = untilTs;
+          });
+          saveData();
+          checkAndRenderReminders();
+        };
+      }
+
+      // Кнопка в шапке баннера: перенести напоминания на 1 сутки вперёд
+      const snooze1dBtn = document.getElementById("snoozeAll1dBtn");
+      if (snooze1dBtn) {
+        snooze1dBtn.onclick = () => {
+          const now = new Date();
+          const tomorrowMorning = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9, 0, 0).getTime();
+          dueList.forEach(entry => {
+            if (entry.type === "task") {
+              entry.ref.remDate = addOneDayToDateStr(entry.ref.remDate);
+              entry.ref.remAckKey = "";
+              entry.ref.remSnoozeUntil = 0;
+            } else {
+              entry.ref.remSnoozeUntil = tomorrowMorning;
+            }
+          });
+          saveData();
+          checkAndRenderReminders();
+          render();
+        };
+      }
 
       let hasNewUnrung = false;
 
@@ -5675,16 +5720,6 @@
         const acts = document.createElement("div");
         acts.className = "reminder-item-actions";
 
-        const snoozeBtn = document.createElement("button");
-        snoozeBtn.type = "button";
-        snoozeBtn.className = "reminder-act-btn";
-        snoozeBtn.textContent = "⏰ +15м";
-        snoozeBtn.onclick = () => {
-          entry.ref.remSnoozeUntil = Date.now() + 15 * 60 * 1000;
-          saveData();
-          checkAndRenderReminders();
-        };
-
         const okBtn = document.createElement("button");
         okBtn.type = "button";
         okBtn.className = "reminder-act-btn ok";
@@ -5703,8 +5738,6 @@
           render();
         };
 
-
-        acts.appendChild(snoozeBtn);
         acts.appendChild(okBtn);
         row.appendChild(textCol);
         row.appendChild(acts);
@@ -5740,8 +5773,8 @@
       } else {
         stopAlarmLoop();
       }
-
     }
+
 
     
     // Проверяем напоминания при загрузке, разблокировке экрана и каждые 30 секунд
