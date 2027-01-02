@@ -2089,20 +2089,16 @@
 
     let saveTimer = null;
     function saveData() {
-      const badge = document.getElementById("saveBadge");
-      badge.textContent = "Сохранение...";
       clearTimeout(saveTimer);
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
         localStorage.setItem(DATES_STORAGE_KEY, JSON.stringify(memorableDates));
         localStorage.setItem(CRM_STORAGE_KEY, JSON.stringify(crmPeople));
-        saveTimer = setTimeout(() => {
-          badge.textContent = "Готово";
-        }, 250);
       } catch (e) {
-        badge.textContent = "Ошибка памяти";
+        console.error("Ошибка памяти при сохранении:", e);
       }
     }
+
 
     function findTaskAndParent(nodes, id, parent = null) {
       for (let i = 0; i < nodes.length; i++) {
