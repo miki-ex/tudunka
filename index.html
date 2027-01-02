@@ -1534,7 +1534,6 @@
       <header>
         <div class="app-title">
           <span>ТуДунька</span>
-          <span id="saveBadge" class="save-badge">Готово</span>
         </div>
         <div class="io-buttons">
           <button id="themeToggleBtn" title="Переключить светлую / тёмную тему">🌙</button>
@@ -1579,29 +1578,28 @@
           <div id="modeSwitchSlotTop" style="margin-left:auto; display:inline-flex;"></div>
         </div>
 
-        <!-- Ряд 2 (только для Задач): Развернуть + Свернуть -->
+        <!-- Ряд 2 (только для Задач): Развернуть + Свернуть + Все проекты + Все теги -->
         <div class="toolbar-row" id="toolbarRow2">
           <button id="expandAllBtn">Развернуть</button>
           <button id="collapseAllBtn">Свернуть</button>
-        </div>
-
-        <!-- Ряд 3 (только для Задач): Все проекты + Все теги + Кнопки режимов -->
-        <div class="toolbar-row" id="toolbarRow3">
           <select id="projectFilterSelect" class="filter-select" title="Фильтр по проекту">
             <option value="">Все проекты</option>
           </select>
           <select id="tagFilterSelect" class="filter-select" title="Фильтр по тегу">
             <option value="">Все теги</option>
           </select>
+        </div>
 
+        <!-- Ряд 3 (только для Задач): Кнопки режимов -->
+        <div class="toolbar-row" id="toolbarRow3">
           <div class="mode-switch-group" id="modeSwitchGroup">
             <button id="todayModeBtn" class="mode-nav-btn" title="Сводка на сегодня">☀️ Сегодня</button>
             <button id="tasksModeBtn" class="mode-nav-btn hidden" title="Перейти в список задач">📋 Задачи</button>
             <button id="datesModeBtn" class="mode-nav-btn" title="Перейти в памятные даты">📅 Даты</button>
             <button id="crmModeBtn" class="mode-nav-btn" title="Перейти в домашнюю CRM">👥 Люди</button>
           </div>
-
         </div>
+
       </div>
 
 
@@ -4896,7 +4894,7 @@
           phone: "",
           note: "",
           secret: false,
-          events: new Array()
+          events: new Array(),
 		  birthday: "", 
 		  syncBirthday: true,
         };
