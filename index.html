@@ -1624,6 +1624,13 @@
         <button type="button" id="exitArchiveBtn" style="font-size:12px; padding:3px 8px;">К задачам</button>
       </div>
 
+      <div id="tasksHeaderBar" class="dates-header-bar">
+        <div class="dates-header-title">📋 Мои задачи</div>
+      </div>
+
+      <div id="breadcrumbs" class="breadcrumbs hidden"></div>
+
+
 	  <div id="breadcrumbs" class="breadcrumbs hidden"></div>
 
       <main id="taskContainer"></main>
@@ -1951,19 +1958,19 @@
   </div>
 	
 	  <!-- Модальная шторка 5-значного ПИН-кода для секретного режима -->
-  <div id="pinModalBackdrop" class="modal-backdrop hidden">
-    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+  <div id="pinModalBackdrop" class="modal-backdrop hidden" style="align-items: center;">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle" style="border-radius: 16px; margin: 0 12px 38vh; padding-bottom: 16px;">
       <div class="sheet-header">
         <div id="pinModalTitle" class="sheet-title">🔑 ПИН-код (5 цифр)</div>
-        <button type="button" id="pinModalCloseBtn" class="sheet-close-btn">Отмена</button>
+        <div style="display:flex; gap:6px; flex-shrink:0;">
+          <button type="button" id="pinRemoveBtn" class="sheet-action-btn hidden" style="padding:6px 10px; color:#b91c1c; border-color:#fecaca;">Отключить</button>
+          <button type="button" id="pinConfirmBtn" class="sheet-close-btn" style="background:var(--accent); color:#fff; border-color:var(--accent);">ОК</button>
+          <button type="button" id="pinModalCloseBtn" class="sheet-close-btn">×</button>
+        </div>
       </div>
-      <div class="sheet-group">
+      <div class="sheet-group" style="margin-bottom:0;">
         <label class="sheet-label" id="pinModalLabel" for="pinCodeInput">Введите 5-значный ПИН-код</label>
-        <input type="password" id="pinCodeInput" class="sheet-input" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="•••••" style="font-size:20px; letter-spacing:6px; text-align:center;" />
-      </div>
-      <div class="sheet-actions-grid">
-        <button type="button" id="pinConfirmBtn" class="sheet-action-btn" style="background:var(--accent); color:#fff; border-color:var(--accent);">Подтвердить</button>
-        <button type="button" id="pinRemoveBtn" class="sheet-action-btn hidden">Отключить ПИН</button>
+        <input type="password" id="pinCodeInput" class="sheet-input" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="•••••" style="font-size:22px; letter-spacing:8px; text-align:center;" />
       </div>
     </div>
   </div>
@@ -2466,28 +2473,29 @@
       return li;
     }
 
-        function updateToolbarVisibilityForMode() {
+    function updateToolbarVisibilityForMode() {
       const isToday = Boolean(showTodayMode);
       const isDates = Boolean(showDatesMode);
       const isCrm = Boolean(showCrmMode);
       const isTasks = !isToday && !isDates && !isCrm;
       const searchBox = document.querySelector(".search-box");
 
-      // 2-й и 3-й ряды панели нужны только в режиме «Задачи»
+      // 2-й ряд панели (Развернуть, Свернуть, Все проекты, Все теги) нужен только в режиме «Задачи»
       document.getElementById("toolbarRow2").classList.toggle("hidden", !isTasks);
-      document.getElementById("toolbarRow3").classList.toggle("hidden", !isTasks);
 
-      // Перемещаем блок кнопок режимов в 3-й ряд (для Задач) или в 1-й ряд (для Сегодня, Дат и Людей)
+      // 3-й ряд (кнопки переключения режимов) показываем в Задачах, Датах и Людях; в «Сегодня» скрываем (там кнопки в 1-м ряду)
+      document.getElementById("toolbarRow3").classList.toggle("hidden", isToday);
+
       const modeGroup = document.getElementById("modeSwitchGroup");
       const row3 = document.getElementById("toolbarRow3");
       const slotTop = document.getElementById("modeSwitchSlotTop");
       if (modeGroup && row3 && slotTop) {
-        if (isTasks) {
-          row3.appendChild(modeGroup);
-          slotTop.classList.add("hidden");
-        } else {
+        if (isToday) {
           slotTop.classList.remove("hidden");
           slotTop.appendChild(modeGroup);
+        } else {
+          row3.appendChild(modeGroup);
+          slotTop.classList.add("hidden");
         }
       }
 
@@ -2524,6 +2532,7 @@
       }
     }
 
+
     function render() {
       
 	  updateToolbarVisibilityForMode();
@@ -2541,6 +2550,7 @@
         bottomAddWrap.classList.add("hidden");
         breadcrumbsEl.classList.add("hidden");
         document.getElementById("archiveBanner").classList.add("hidden");
+        document.getElementById("tasksHeaderBar").classList.add("hidden");
         datesSection.classList.add("hidden");
         crmSection.classList.add("hidden");
         todaySection.classList.remove("hidden");
@@ -2551,6 +2561,7 @@
         bottomAddWrap.classList.add("hidden");
         breadcrumbsEl.classList.add("hidden");
         document.getElementById("archiveBanner").classList.add("hidden");
+        document.getElementById("tasksHeaderBar").classList.add("hidden");
         crmSection.classList.add("hidden");
         todaySection.classList.add("hidden");
         datesSection.classList.remove("hidden");
@@ -2561,6 +2572,7 @@
         bottomAddWrap.classList.add("hidden");
         breadcrumbsEl.classList.add("hidden");
         document.getElementById("archiveBanner").classList.add("hidden");
+        document.getElementById("tasksHeaderBar").classList.add("hidden");
         datesSection.classList.add("hidden");
         todaySection.classList.add("hidden");
         crmSection.classList.remove("hidden");
