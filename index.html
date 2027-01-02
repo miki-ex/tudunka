@@ -32,6 +32,67 @@
 	  --task-font-size: 16px;
     }
 
+    body.dark-theme {
+      --bg: #12171e;
+      --header-bg: #1b222c;
+      --card: #1e2631;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --border: #2e3948;
+      --accent: #6b9ac4;
+      --accent-soft: #233345;
+      --accent-dark: #93c5fd;
+    }
+
+    body.dark-theme .help-box,
+    body.dark-theme .search-box input,
+    body.dark-theme .sheet-input,
+    body.dark-theme .pill-option,
+    body.dark-theme .edit-tool-btn,
+    body.dark-theme .sheet-action-btn,
+    body.dark-theme .crm-event-card,
+    body.dark-theme .crm-person-note,
+    body.dark-theme .weekday-pill {
+      background: #161d26;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    body.dark-theme .bottom-sheet,
+    body.dark-theme .sheet-header,
+    body.dark-theme .edit-toolbar,
+    body.dark-theme .crm-subtask-row,
+    body.dark-theme .reminder-item-row {
+      background: #1b222c;
+      color: var(--text);
+    }
+
+    body.dark-theme .project-header,
+    body.dark-theme .date-group-header,
+    body.dark-theme .breadcrumbs {
+      background: #233345;
+      border-color: #364c66;
+      color: #93c5fd;
+    }
+
+    body.dark-theme .toolbar button.mode-nav-btn {
+      background: #202d3d;
+      border-color: #456282;
+      color: #93c5fd;
+    }
+
+    body.dark-theme .date-card.soon,
+    body.dark-theme .reminders-banner {
+      background: #2b2416;
+      border-color: #b45309;
+    }
+
+    body.dark-theme .date-card.today {
+      background: #2d191c;
+      border-color: #b91c1c;
+    }
+
+
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
@@ -1407,6 +1468,63 @@
       color: var(--muted);
     }
 
+	    /* Индикатор необходимости бэкапа и дашборд «Сегодня» */
+    .io-buttons button.backup-overdue {
+      background: #fef3c7;
+      border-color: #f59e0b;
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    .today-section.hidden {
+      display: none !important;
+    }
+
+    .today-block {
+      margin-bottom: 14px;
+    }
+
+    .today-block-title {
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--accent-dark);
+      margin: 4px 2px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .today-item-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      margin-bottom: 5px;
+      font-size: var(--task-font-size);
+    }
+
+    .today-item-card.overdue {
+      border-color: #e57373;
+    }
+
+    .today-item-main {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .today-item-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
 	
   </style>
 </head>
@@ -1419,11 +1537,13 @@
           <span id="saveBadge" class="save-badge">Готово</span>
         </div>
         <div class="io-buttons">
+          <button id="themeToggleBtn" title="Переключить светлую / тёмную тему">🌙</button>
           <button id="soundToggleBtn" title="Звук напоминаний и уведомления">🔔</button>
           <button id="exportBtn" title="Сохранить в файл">💾 В файл</button>
           <button id="importBtn" title="Загрузить из файла">📂 Из файла</button>
           <input type="file" id="importInput" accept=".json,application/json" hidden />
         </div>
+
 
       </header>
 
@@ -1432,14 +1552,14 @@
           <span>Краткая справка по управлению</span>
           <span id="helpArrow">▼ Показать</span>
         </div>
-        <ul id="helpContent" class="help-content hidden">
-          <li><strong>Автосохранение и бэкап:</strong> данные сохраняются в память телефона; кнопки «В файл» / «Из файла» выгружают и восстанавливают полную базу (задачи + даты).</li>
-          <li><strong>Иерархия и зум:</strong> цветной кружок слева открывает ветку отдельно; треугольник справа сворачивает подзадачи; стрелки на панели снизу меняют уровень и порядок.</li>
-          <li><strong>Свойства задачи (кнопка «М»):</strong> приоритет, проект, теги, срок, будильник (повторяется каждые 8 сек до нажатия «Принято»), дублирование ветки, архив шаблонов и режим секретности (глаз в шапке).</li>
-          <li><strong>Копирование и удаление:</strong> кнопка скрытия клавиатуры копирует текст задачи в буфер; длинный свайп влево открывает кнопку удаления.</li>
-          <li><strong>Поиск и фильтры:</strong> обычный ввод ищет везде, <code>&amp;проект</code> — только по проектам, <code>#тег</code> — только по тегам.</li>
-          <li><strong>Памятные даты (📅 Даты):</strong> дни рождения и регулярные платежи (ежедневно, по дням недели, числам месяца, датам года) с группировкой и напоминаниями.</li>
+          <ul id="helpContent" class="help-content hidden">
+          <li><strong>Режимы работы (кнопки справа):</strong> <em>☀️ Сегодня</em> — сводка дня; <em>📋 Задачи</em> — дерево дел; <em>📅 Даты</em> — дни рождения и платежи; <em>👥 Люди</em> — домашняя CRM.</li>
+          <li><strong>Автосохранение и бэкап:</strong> данные хранятся в телефоне; кнопки «В файл» / «Из файла» сохраняют полную базу (подсвечивается жёлтым, если бэкап не делался >14 дней).</li>
+          <li><strong>Свойства задачи (кнопка «М»):</strong> приоритет, проект, теги, срок, повторяющийся будильник, дублирование ветки, архив шаблонов и секретность.</li>
+          <li><strong>Приватность и тема:</strong> кнопка <code>🙈</code> скрывает секретные задачи и контакты (можно защитить 5-значным ПИНом через <code>🔑</code>); кнопка <code>🌙</code> включает тёмную тему.</li>
+          <li><strong>Домашняя CRM (👥 Люди):</strong> карточки людей с телефоном и днём рождения (автоматически попадает в Даты), история звонков/встреч и поручения.</li>
         </ul>
+
 
       </div>
 
@@ -1451,6 +1571,7 @@
           <button id="archiveModeBtn" title="Показать или скрыть архив шаблонов">📦 Архив</button>
           <button id="fontSizeBtn" title="Изменить размер шрифта">Аа 16</button>
           <button id="secretToggleBtn" title="Показать или скрыть секретные задачи">🙈</button>
+          <button id="secretPinSetupBtn" title="Настроить 5-значный ПИН-код на секретный режим">🔑</button>
           <select id="crmGroupFilterSelect" class="filter-select hidden" title="Группа контактов">
             <option value="">Все группы</option>
           </select>
@@ -1474,10 +1595,12 @@
           </select>
 
           <div class="mode-switch-group" id="modeSwitchGroup">
+            <button id="todayModeBtn" class="mode-nav-btn" title="Сводка на сегодня">☀️ Сегодня</button>
             <button id="tasksModeBtn" class="mode-nav-btn hidden" title="Перейти в список задач">📋 Задачи</button>
             <button id="datesModeBtn" class="mode-nav-btn" title="Перейти в памятные даты">📅 Даты</button>
             <button id="crmModeBtn" class="mode-nav-btn" title="Перейти в домашнюю CRM">👥 Люди</button>
           </div>
+
         </div>
       </div>
 
@@ -1535,6 +1658,14 @@
           </div>
         </div>
         <div id="crmListContainer"></div>
+      </section>
+
+      <section id="todaySection" class="today-section hidden">
+        <div class="dates-header-bar">
+          <div class="dates-header-title">☀️ Фокус на сегодня</div>
+          <div id="todayDateLabel" style="font-size:12px; color:var(--muted); font-weight:600;"></div>
+        </div>
+        <div id="todayListContainer"></div>
       </section>
 
 
@@ -1767,6 +1898,15 @@
       </div>
 
       <div class="sheet-group">
+        <label class="sheet-label" for="crmPersonBirthdayInput">День рождения</label>
+        <input type="date" id="crmPersonBirthdayInput" class="sheet-input" />
+        <label style="display:flex; align-items:center; gap:8px; margin-top:7px; font-size:13px; cursor:pointer;">
+          <input type="checkbox" id="crmPersonSyncBirthdayChk" style="width:17px; height:17px; accent-color:var(--accent);" />
+          <span>Автоматически добавить в «Памятные даты»</span>
+        </label>
+      </div>
+
+      <div class="sheet-group">
         <label class="sheet-label" for="crmPersonNoteInput">Заметка / Интересы / Идеи подарков</label>
         <textarea id="crmPersonNoteInput" class="sheet-input" rows="3" placeholder="Чем увлекается, важные детали, идеи подарков..."></textarea>
       </div>
@@ -1812,6 +1952,24 @@
     </div>
   </div>
 	
+	  <!-- Модальная шторка 5-значного ПИН-кода для секретного режима -->
+  <div id="pinModalBackdrop" class="modal-backdrop hidden">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="pinModalTitle">
+      <div class="sheet-header">
+        <div id="pinModalTitle" class="sheet-title">🔑 ПИН-код (5 цифр)</div>
+        <button type="button" id="pinModalCloseBtn" class="sheet-close-btn">Отмена</button>
+      </div>
+      <div class="sheet-group">
+        <label class="sheet-label" id="pinModalLabel" for="pinCodeInput">Введите 5-значный ПИН-код</label>
+        <input type="password" id="pinCodeInput" class="sheet-input" inputmode="numeric" pattern="[0-9]*" maxlength="5" placeholder="•••••" style="font-size:20px; letter-spacing:6px; text-align:center;" />
+      </div>
+      <div class="sheet-actions-grid">
+        <button type="button" id="pinConfirmBtn" class="sheet-action-btn" style="background:var(--accent); color:#fff; border-color:var(--accent);">Подтвердить</button>
+        <button type="button" id="pinRemoveBtn" class="sheet-action-btn hidden">Отключить ПИН</button>
+      </div>
+    </div>
+  </div>
+
 
   <div id="copyToast" class="copy-toast">📋 Скопировано в буфер</div>
 
@@ -1836,6 +1994,7 @@
     const CRM_STORAGE_KEY = "tudunka_crm_v1";
     let crmPeople = new Array();
     let showCrmMode = false;
+    let showTodayMode = false;
     let selectedCrmGroup = "";
     let crmSortMode = "recent";
     let expandedCrmPeople = new Set();
@@ -2313,17 +2472,18 @@
       return li;
     }
 
-    function updateToolbarVisibilityForMode() {
+        function updateToolbarVisibilityForMode() {
+      const isToday = Boolean(showTodayMode);
       const isDates = Boolean(showDatesMode);
       const isCrm = Boolean(showCrmMode);
-      const isTasks = !isDates && !isCrm;
+      const isTasks = !isToday && !isDates && !isCrm;
       const searchBox = document.querySelector(".search-box");
 
-      // Показываем/скрываем 2-й и 3-й ряды (они нужны только в режиме «Задачи»)
+      // 2-й и 3-й ряды панели нужны только в режиме «Задачи»
       document.getElementById("toolbarRow2").classList.toggle("hidden", !isTasks);
       document.getElementById("toolbarRow3").classList.toggle("hidden", !isTasks);
 
-      // Перемещаем блок кнопок переключения режимов в 3-й ряд (для Задач) или в 1-й ряд (для Дат и Людей)
+      // Перемещаем блок кнопок режимов в 3-й ряд (для Задач) или в 1-й ряд (для Сегодня, Дат и Людей)
       const modeGroup = document.getElementById("modeSwitchGroup");
       const row3 = document.getElementById("toolbarRow3");
       const slotTop = document.getElementById("modeSwitchSlotTop");
@@ -2337,7 +2497,8 @@
         }
       }
 
-      // В каждом режиме показываем кнопки перехода в два других режима
+      // В каждом режиме показываем кнопки перехода в три других режима
+      document.getElementById("todayModeBtn").classList.toggle("hidden", isToday);
       document.getElementById("tasksModeBtn").classList.toggle("hidden", isTasks);
       document.getElementById("datesModeBtn").classList.toggle("hidden", isDates);
       document.getElementById("crmModeBtn").classList.toggle("hidden", isCrm);
@@ -2352,12 +2513,14 @@
       document.getElementById("groupProjectsBtn").classList.toggle("hidden", !isTasks);
       document.getElementById("archiveModeBtn").classList.toggle("hidden", !isTasks);
 
-      // Секретность (🙈) видна и в Задачах, и в CRM
+      // Секретность (🙈 и 🔑) видна в Задачах, CRM и Сегодня (скрыта в Датах)
       document.getElementById("secretToggleBtn").classList.toggle("hidden", isDates);
+      const pinBtn = document.getElementById("secretPinSetupBtn");
+      if (pinBtn) pinBtn.classList.toggle("hidden", isDates);
 
-      // Поисковая строка видна в Задачах и в CRM (в Датах скрыта)
+      // Поисковая строка видна в Задачах и в CRM (в Датах и Сегодня скрыта)
       if (searchBox) {
-        searchBox.classList.toggle("hidden", isDates);
+        searchBox.classList.toggle("hidden", isDates || isToday);
         const searchInp = document.getElementById("searchInput");
         if (searchInp) {
           searchInp.placeholder = isCrm
@@ -2376,14 +2539,26 @@
       const bottomAddWrap = document.querySelector(".bottom-add-wrap");
       const datesSection = document.getElementById("datesSection");
       const crmSection = document.getElementById("crmSection");
+      const todaySection = document.getElementById("todaySection");
       const breadcrumbsEl = document.getElementById("breadcrumbs");
 
-      if (showDatesMode) {
+      if (showTodayMode) {
+        taskContainer.classList.add("hidden");
+        bottomAddWrap.classList.add("hidden");
+        breadcrumbsEl.classList.add("hidden");
+        document.getElementById("archiveBanner").classList.add("hidden");
+        datesSection.classList.add("hidden");
+        crmSection.classList.add("hidden");
+        todaySection.classList.remove("hidden");
+        renderTodayDashboard();
+        return;
+      } else if (showDatesMode) {
         taskContainer.classList.add("hidden");
         bottomAddWrap.classList.add("hidden");
         breadcrumbsEl.classList.add("hidden");
         document.getElementById("archiveBanner").classList.add("hidden");
         crmSection.classList.add("hidden");
+        todaySection.classList.add("hidden");
         datesSection.classList.remove("hidden");
         renderMemorableDates();
         return;
@@ -2393,6 +2568,7 @@
         breadcrumbsEl.classList.add("hidden");
         document.getElementById("archiveBanner").classList.add("hidden");
         datesSection.classList.add("hidden");
+        todaySection.classList.add("hidden");
         crmSection.classList.remove("hidden");
         renderCrmSection();
         return;
@@ -2401,8 +2577,8 @@
         bottomAddWrap.classList.remove("hidden");
         datesSection.classList.add("hidden");
         crmSection.classList.add("hidden");
+        todaySection.classList.add("hidden");
       }
-
 	  
        const archiveBanner = document.getElementById("archiveBanner");
       if (archiveBanner) {
@@ -2628,6 +2804,57 @@
 
     applyTaskFontSize(currentFontSize);
 
+    // --- Тёмная тема (Ночной режим) ---
+    const THEME_KEY = "tudunka_dark_theme";
+    let isDarkTheme = localStorage.getItem(THEME_KEY) === "true";
+
+    function applyTheme(dark) {
+      isDarkTheme = Boolean(dark);
+      document.body.classList.toggle("dark-theme", isDarkTheme);
+      const btn = document.getElementById("themeToggleBtn");
+      if (btn) {
+        btn.textContent = isDarkTheme ? "☀️" : "🌙";
+        btn.title = isDarkTheme ? "Включить светлую тему" : "Включить тёмную тему";
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.setAttribute("content", isDarkTheme ? "#1b222c" : "#6b8cae");
+      }
+      localStorage.setItem(THEME_KEY, String(isDarkTheme));
+    }
+
+    document.getElementById("themeToggleBtn").onclick = () => {
+      applyTheme(!isDarkTheme);
+    };
+
+    applyTheme(isDarkTheme);
+
+    // --- Индикатор напоминания о резервной копии (> 14 дней) ---
+    const LAST_BACKUP_KEY = "tudunka_last_backup_ts";
+
+    function updateBackupStatusIndicator() {
+      const btn = document.getElementById("exportBtn");
+      if (!btn) return;
+      const lastTs = Number(localStorage.getItem(LAST_BACKUP_KEY)) || 0;
+      if (!lastTs) {
+        btn.classList.add("backup-overdue");
+        btn.title = "Резервная копия ещё не сохранялась — рекомендуется сохранить в файл";
+        return;
+      }
+      const daysPassed = Math.floor((Date.now() - lastTs) / (1000 * 60 * 60 * 24));
+      if (daysPassed >= 14) {
+        btn.classList.add("backup-overdue");
+        btn.title = `Прошло ${daysPassed} дн. с последнего бэкапа — пора сохранить базу в файл!`;
+      } else {
+        btn.classList.remove("backup-overdue");
+        btn.title = daysPassed === 0
+          ? "Резервная копия сделана сегодня"
+          : `Последний бэкап был ${daysPassed} дн. назад`;
+      }
+    }
+
+    updateBackupStatusIndicator();
+
 
     const searchInput = document.getElementById("searchInput");
     searchInput.oninput = () => {
@@ -2644,11 +2871,13 @@
     // Экспорт и импорт JSON
     document.getElementById("exportBtn").onclick = () => {
       const payload = {
-        version: 3,
+        version: 4,
         tasks: treeData,
         dates: memorableDates,
-        crm: crmPeople
+        crm: crmPeople,
+        secretPin: localStorage.getItem(SECRET_PIN_KEY) || ""
       };
+
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
 
@@ -2657,6 +2886,8 @@
       a.href = url;
       a.download = "tudunka_backup.json";
       a.click();
+      localStorage.setItem(LAST_BACKUP_KEY, String(Date.now()));
+      updateBackupStatusIndicator();
       URL.revokeObjectURL(url);
     };
 
@@ -2682,9 +2913,13 @@
             if (Array.isArray(parsed.dates)) {
               memorableDates = parsed.dates;
             }
-			if (Array.isArray(parsed.crm)) {
+            if (Array.isArray(parsed.crm)) {
               crmPeople = parsed.crm;
             }
+            if (typeof parsed.secretPin === "string" && /^\d{5}$/.test(parsed.secretPin)) {
+              localStorage.setItem(SECRET_PIN_KEY, parsed.secretPin);
+            }
+            updateSecretButtonUI();
             zoomedTaskId = null;
             saveData();
             collapseAllGroupsIfEnabled();
@@ -3407,22 +3642,143 @@
       closeTaskMenu();
     };
 
-    function updateSecretButtonUI() {
-      const btn = document.getElementById("secretToggleBtn");
-      if (!btn) return;
-      btn.textContent = showSecretTasks ? "👁️" : "🙈";
-      btn.classList.toggle("active", showSecretTasks);
-      btn.title = showSecretTasks ? "Секретные задачи показаны (нажмите, чтобы скрыть)" : "Секретные задачи скрыты (нажмите, чтобы показать)";
+        // --- Опциональный 5-значный ПИН-код на секретный режим ---
+    const SECRET_PIN_KEY = "tudunka_secret_pin";
+    let pinModalMode = "unlock"; // "unlock" | "setup"
+
+    function getStoredSecretPin() {
+      return localStorage.getItem(SECRET_PIN_KEY) || "";
     }
 
+    function updateSecretButtonUI() {
+      const btn = document.getElementById("secretToggleBtn");
+      if (btn) {
+        btn.textContent = showSecretTasks ? "👁️" : "🙈";
+        btn.classList.toggle("active", showSecretTasks);
+        btn.title = showSecretTasks
+          ? "Секретные задачи показаны (нажмите, чтобы скрыть)"
+          : "Секретные задачи скрыты (нажмите, чтобы показать)";
+      }
+      const keyBtn = document.getElementById("secretPinSetupBtn");
+      if (keyBtn) {
+        const hasPin = Boolean(getStoredSecretPin());
+        keyBtn.classList.toggle("active", hasPin);
+        keyBtn.title = hasPin
+          ? "5-значный ПИН-код включён (нажмите, чтобы изменить или отключить)"
+          : "Установить 5-значный ПИН-код на секретный режим";
+      }
+    }
+
+    function openPinModal(mode) {
+      pinModalMode = mode;
+      const backdrop = document.getElementById("pinModalBackdrop");
+      const titleEl = document.getElementById("pinModalTitle");
+      const labelEl = document.getElementById("pinModalLabel");
+      const inputEl = document.getElementById("pinCodeInput");
+      const removeBtn = document.getElementById("pinRemoveBtn");
+
+      const existingPin = getStoredSecretPin();
+      inputEl.value = "";
+
+      if (mode === "unlock") {
+        titleEl.textContent = "🔒 Введите ПИН-код";
+        labelEl.textContent = "Для показа секретных задач введите 5 цифр";
+        removeBtn.classList.add("hidden");
+      } else {
+        titleEl.textContent = existingPin ? "🔑 Изменить 5-значный ПИН" : "🔑 Задать 5-значный ПИН";
+        labelEl.textContent = "Придумайте ПИН-код строго из 5 цифр";
+        removeBtn.classList.toggle("hidden", !existingPin);
+      }
+
+      backdrop.classList.remove("hidden");
+      document.body.classList.add("modal-open");
+      setTimeout(() => inputEl.focus(), 100);
+    }
+
+    function closePinModal() {
+      document.body.classList.remove("modal-open");
+      document.getElementById("pinModalBackdrop").classList.add("hidden");
+      document.getElementById("pinCodeInput").value = "";
+    }
+
+    function handlePinConfirm() {
+      const val = document.getElementById("pinCodeInput").value.trim();
+      if (!/^\d{5}$/.test(val)) {
+        alert("ПИН-код должен состоять ровно из 5 цифр.");
+        return;
+      }
+
+      if (pinModalMode === "unlock") {
+        if (val === getStoredSecretPin()) {
+          closePinModal();
+          showSecretTasks = true;
+          updateSecretButtonUI();
+          render();
+        } else {
+          alert("Неверный ПИН-код.");
+          document.getElementById("pinCodeInput").value = "";
+          document.getElementById("pinCodeInput").focus();
+        }
+      } else {
+        localStorage.setItem(SECRET_PIN_KEY, val);
+        closePinModal();
+        updateSecretButtonUI();
+        showCopyToast("🔑 5-значный ПИН-код установлен");
+      }
+    }
+
+    document.getElementById("pinConfirmBtn").onclick = handlePinConfirm;
+    document.getElementById("pinCodeInput").onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handlePinConfirm();
+      }
+    };
+
+    document.getElementById("pinRemoveBtn").onclick = () => {
+      if (confirm("Отключить защиту ПИН-кодом для секретных задач?")) {
+        localStorage.removeItem(SECRET_PIN_KEY);
+        closePinModal();
+        updateSecretButtonUI();
+        showCopyToast("🔓 ПИН-код отключён");
+      }
+    };
+
+    document.getElementById("pinModalCloseBtn").onclick = closePinModal;
+    document.getElementById("pinModalBackdrop").onclick = (e) => {
+      if (e.target.id === "pinModalBackdrop") closePinModal();
+    };
+
+    document.getElementById("secretPinSetupBtn").onclick = () => {
+      const existing = getStoredSecretPin();
+      if (existing && !showSecretTasks) {
+        const check = prompt("Введите текущий 5-значный ПИН-код для изменения настроек:");
+        if (check !== existing) {
+          if (check !== null) alert("Неверный ПИН-код.");
+          return;
+        }
+      }
+      openPinModal("setup");
+    };
+
     document.getElementById("secretToggleBtn").onclick = () => {
-      showSecretTasks = !showSecretTasks;
       if (!showSecretTasks) {
+        const existingPin = getStoredSecretPin();
+        if (existingPin) {
+          openPinModal("unlock");
+          return;
+        }
+        showSecretTasks = true;
+      } else {
+        showSecretTasks = false;
         zoomedTaskId = null;
       }
       updateSecretButtonUI();
       render();
     };
+
+    updateSecretButtonUI();
+
 
     updateSecretButtonUI();
 
@@ -3440,9 +3796,12 @@
       showCrmMode = false;
       const crmBtn = document.getElementById("crmModeBtn");
       if (crmBtn) crmBtn.classList.remove("active");
+
+      showTodayMode = false;
 	  
       render();
     }
+
 
 
     document.getElementById("archiveModeBtn").onclick = () => {
@@ -3956,6 +4315,7 @@
     }
 
 	function switchAppMode(targetMode) {
+      showTodayMode = (targetMode === "today");
       showDatesMode = (targetMode === "dates");
       showCrmMode = (targetMode === "crm");
       if (targetMode !== "tasks") {
@@ -3966,10 +4326,10 @@
       render();
     }
 
-
+    document.getElementById("todayModeBtn").onclick = () => switchAppMode("today");
     document.getElementById("tasksModeBtn").onclick = () => switchAppMode("tasks");
     document.getElementById("datesModeBtn").onclick = () => switchAppMode("dates");
-
+    document.getElementById("crmModeBtn").onclick = () => switchAppMode("crm");
 
     document.getElementById("addDateOpenBtn").onclick = () => openDateModal(null, "");
     document.getElementById("dateModalCloseBtn").onclick = closeDateModal;
@@ -4046,11 +4406,13 @@
       return found ? found.label : "📞 Звонок";
     }
 
-    function normalizeCrmPerson(p) {
+        function normalizeCrmPerson(p) {
       if (!p) return p;
       if (typeof p.name !== "string") p.name = "";
       if (typeof p.group !== "string") p.group = "";
       if (typeof p.phone !== "string") p.phone = "";
+      if (typeof p.birthday !== "string") p.birthday = "";
+      p.syncBirthday = Boolean(p.syncBirthday);
       if (typeof p.note !== "string") p.note = "";
       p.secret = Boolean(p.secret);
       if (!Array.isArray(p.events)) p.events = new Array();
@@ -4063,6 +4425,53 @@
       });
       return p;
     }
+
+    function syncPersonBirthdayToDates(person) {
+      if (!person) return;
+      const linkedIdx = memorableDates.findIndex(d => d.crmPersonId === person.id);
+
+      // Если дата рождения не задана или галочка синхронизации снята — удаляем автозапись из дат
+      if (!person.syncBirthday || !person.birthday || !person.name.trim()) {
+        if (linkedIdx !== -1) {
+          memorableDates.splice(linkedIdx, 1);
+        }
+        return;
+      }
+
+      const parts = person.birthday.split("-");
+      if (parts.length !== 3) return;
+      const [yyyy, mm, dd] = parts;
+      const yearDateStr = `${dd}.${mm}.${yyyy}`;
+      const titleText = `День рождения: ${person.name.trim()}`;
+
+      if (linkedIdx !== -1) {
+        const existing = memorableDates[linkedIdx];
+        existing.title = titleText;
+        existing.date = person.birthday;
+        existing.repeat = "yearly";
+        existing.yearDates = new Array(yearDateStr);
+        if (!existing.group) existing.group = "Дни рождения";
+        existing.doneCycleKey = "";
+        existing.remAckKey = "";
+      } else {
+        memorableDates.push({
+          id: "d_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+          crmPersonId: person.id,
+          title: titleText,
+          group: "Дни рождения",
+          date: person.birthday,
+          repeat: "yearly",
+          weekDays: new Array(1),
+          monthDays: new Array(Number(dd) || 1),
+          yearDates: new Array(yearDateStr),
+          note: person.phone ? `Тел.: ${person.phone}` : "",
+          remindBeforeDays: 1,
+          remAckKey: "",
+          doneCycleKey: ""
+        });
+      }
+    }
+
 
     function getPersonLastContactInfo(person) {
       if (!person || !Array.isArray(person.events) || person.events.length === 0) {
@@ -4249,6 +4658,14 @@
           phoneLink.onclick = (e) => e.stopPropagation();
           metaRow.appendChild(phoneLink);
         }
+
+        if (person.birthday && person.birthday.trim()) {
+          const bSpan = document.createElement("span");
+          bSpan.className = "crm-stale-badge";
+          bSpan.textContent = "🎂 " + person.birthday.split("-").reverse().join(".");
+          metaRow.appendChild(bSpan);
+        }
+
 
         if (contactInfo.daysAgo !== null) {
           const staleBadge = document.createElement("span");
@@ -4480,6 +4897,8 @@
           note: "",
           secret: false,
           events: new Array()
+		  birthday: "", 
+		  syncBirthday: true,
         };
         crmPeople.push(person);
         document.getElementById("crmPersonModalTitle").textContent = "Новый человек";
@@ -4492,6 +4911,8 @@
       document.getElementById("crmPersonNameInput").value = person.name || "";
       document.getElementById("crmPersonGroupInput").value = person.group || "";
       document.getElementById("crmPersonPhoneInput").value = person.phone || "";
+      document.getElementById("crmPersonBirthdayInput").value = person.birthday || "";
+      document.getElementById("crmPersonSyncBirthdayChk").checked = Boolean(person.syncBirthday);
       document.getElementById("crmPersonNoteInput").value = person.note || "";
 
       const secBtn = document.getElementById("crmPersonSecretBtn");
@@ -4511,7 +4932,19 @@
           crmPeople = crmPeople.filter(p => p.id !== editingCrmPersonId);
         }
       }
-      editingCrmPersonId = null;
+      if (editingCrmPersonId) {
+        const person = crmPeople.find(p => p.id === editingCrmPersonId);
+        if (person) {
+          if (!person.name.trim()) {
+            crmPeople = crmPeople.filter(p => p.id !== editingCrmPersonId);
+            memorableDates = memorableDates.filter(d => d.crmPersonId !== editingCrmPersonId);
+          } else {
+            syncPersonBirthdayToDates(person);
+          }
+        }
+      }
+
+	  editingCrmPersonId = null;
       document.body.classList.remove("modal-open");
       document.getElementById("crmPersonModalBackdrop").classList.add("hidden");
       saveData();
@@ -4685,6 +5118,29 @@
     document.getElementById("crmPersonPhoneInput").oninput = (e) => {
       const p = crmPeople.find(x => x.id === editingCrmPersonId);
       if (p) { p.phone = e.target.value; saveData(); }
+    };
+
+    document.getElementById("crmPersonBirthdayInput").onchange = (e) => {
+      const p = crmPeople.find(x => x.id === editingCrmPersonId);
+      if (p) {
+        p.birthday = e.target.value;
+        // Если дату ввели впервые, автоматически включаем галочку синхронизации
+        if (p.birthday && !p.syncBirthday) {
+          p.syncBirthday = true;
+          document.getElementById("crmPersonSyncBirthdayChk").checked = true;
+        }
+        syncPersonBirthdayToDates(p);
+        saveData();
+      }
+    };
+
+    document.getElementById("crmPersonSyncBirthdayChk").onchange = (e) => {
+      const p = crmPeople.find(x => x.id === editingCrmPersonId);
+      if (p) {
+        p.syncBirthday = e.target.checked;
+        syncPersonBirthdayToDates(p);
+        saveData();
+      }
     };
 
     document.getElementById("crmPersonNoteInput").oninput = (e) => {
@@ -5124,6 +5580,209 @@
           const gName = (item.group || "").trim() || "Без группы";
           collapsedDateGroups.add(gName);
         });
+      }
+    }
+
+	    // --- Сводный дашборд «☀️ Фокус на сегодня» ---
+    function renderTodayDashboard() {
+      const container = document.getElementById("todayListContainer");
+      const dateLabel = document.getElementById("todayDateLabel");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const todayStr = formatDateCycleKey(today);
+
+      if (dateLabel) {
+        dateLabel.textContent = today.toLocaleDateString("ru-RU", {
+          weekday: "short",
+          day: "numeric",
+          month: "long"
+        });
+      }
+
+      // 1. Собираем актуальные и просроченные задачи
+      const todayTasks = new Array();
+      function collectTodayTasks(nodes) {
+        for (const t of nodes) {
+          if (!showSecretTasks && t.secret) continue;
+          if (!t.archived && !t.completed) {
+            let reason = "";
+            let isOverdue = false;
+
+            if (t.dueDate) {
+              const parts = t.dueDate.split("-");
+              if (parts.length === 3) {
+                const due = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+                const diff = Math.round((due - today) / (1000 * 60 * 60 * 24));
+                if (diff < 0) {
+                  reason = `Просрочено (${diff} дн.)`;
+                  isOverdue = true;
+                } else if (diff === 0) {
+                  reason = "Срок сегодня";
+                }
+              }
+            }
+
+            if (t.remDate && t.remDate <= todayStr) {
+              const rText = `🔔 ${t.remTime || "09:00"}`;
+              reason = reason ? `${reason} · ${rText}` : rText;
+              if (t.remDate < todayStr) isOverdue = true;
+            }
+
+            if (reason) {
+              todayTasks.push({ task: t, reason, isOverdue });
+            }
+          }
+          if (Array.isArray(t.children) && t.children.length > 0) {
+            collectTodayTasks(t.children);
+          }
+        }
+      }
+      collectTodayTasks(treeData);
+
+      // 2. Собираем памятные даты на сегодня и ближайшие 2 дня
+      const upcomingDates = memorableDates
+        .map(item => ({ item, info: getNextDateOccurrence(item) }))
+        .filter(e => e.info !== null && e.info.diffDays <= 2)
+        .sort((a, b) => a.info.diffDays - b.info.diffDays);
+
+      // 3. Собираем открытые поручения из CRM
+      const openCrmTasks = new Array();
+      crmPeople.forEach(p => {
+        if (!showSecretTasks && p.secret) return;
+        (p.events || new Array()).forEach(ev => {
+          (ev.subtasks || new Array()).forEach(st => {
+            if (!st.completed) {
+              openCrmTasks.push({ person: p, eventItem: ev, subtask: st });
+            }
+          });
+        });
+      });
+
+      if (todayTasks.length === 0 && upcomingDates.length === 0 && openCrmTasks.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "text-align:center; color:var(--muted); padding:28px 12px; font-size:14px;";
+        empty.textContent = "🎉 На сегодня срочных задач, событий и открытых поручений нет!";
+        container.appendChild(empty);
+        return;
+      }
+
+      // Блок 1: Задачи на сегодня
+      if (todayTasks.length > 0) {
+        const block = document.createElement("div");
+        block.className = "today-block";
+        const title = document.createElement("div");
+        title.className = "today-block-title";
+        title.textContent = `📋 Задачи на сегодня и просроченные (${todayTasks.length})`;
+        block.appendChild(title);
+
+        todayTasks.forEach(({ task, reason, isOverdue }) => {
+          const row = document.createElement("div");
+          row.className = "today-item-card" + (isOverdue ? " overdue" : "");
+
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.className = "task-check";
+          chk.checked = task.completed;
+          chk.onchange = () => {
+            task.completed = chk.checked;
+            task.status = chk.checked ? "Выполнено" : "Сделать";
+            saveData();
+            renderTodayDashboard();
+            checkAndRenderReminders();
+          };
+
+          const main = document.createElement("div");
+          main.className = "today-item-main";
+          const txt = document.createElement("div");
+          txt.textContent = task.text || "Без названия";
+          const sub = document.createElement("div");
+          sub.className = "today-item-sub";
+          sub.textContent = reason + (task.project ? ` · 📁 ${task.project}` : "");
+          main.appendChild(txt);
+          main.appendChild(sub);
+
+          row.appendChild(chk);
+          row.appendChild(main);
+          block.appendChild(row);
+        });
+
+        container.appendChild(block);
+      }
+
+      // Блок 2: Ближайшие памятные даты
+      if (upcomingDates.length > 0) {
+        const block = document.createElement("div");
+        block.className = "today-block";
+        const title = document.createElement("div");
+        title.className = "today-block-title";
+        title.textContent = `📅 Ближайшие памятные даты (${upcomingDates.length})`;
+        block.appendChild(title);
+
+        upcomingDates.forEach(({ item, info }) => {
+          const row = document.createElement("div");
+          row.className = "today-item-card" + (info.diffDays === 0 ? " overdue" : "");
+
+          const main = document.createElement("div");
+          main.className = "today-item-main";
+          const txt = document.createElement("div");
+          txt.style.fontWeight = "600";
+          txt.textContent = item.title || "Памятная дата";
+          const sub = document.createElement("div");
+          sub.className = "today-item-sub";
+          const whenStr = info.diffDays === 0 ? "Сегодня!" : info.diffDays === 1 ? "Завтра" : "Через 2 дн.";
+          sub.textContent = `${whenStr} (${info.formattedDate})` + (item.note ? ` · ${item.note}` : "");
+          main.appendChild(txt);
+          main.appendChild(sub);
+
+          row.appendChild(main);
+          block.appendChild(row);
+        });
+
+        container.appendChild(block);
+      }
+
+      // Блок 3: Открытые поручения из CRM
+      if (openCrmTasks.length > 0) {
+        const block = document.createElement("div");
+        block.className = "today-block";
+        const title = document.createElement("div");
+        title.className = "today-block-title";
+        title.textContent = `👥 Открытые поручения по людям (${openCrmTasks.length})`;
+        block.appendChild(title);
+
+        openCrmTasks.forEach(({ person, subtask }) => {
+          const row = document.createElement("div");
+          row.className = "today-item-card";
+
+          const chk = document.createElement("input");
+          chk.type = "checkbox";
+          chk.className = "task-check";
+          chk.checked = Boolean(subtask.completed);
+          chk.onchange = () => {
+            subtask.completed = chk.checked;
+            saveData();
+            renderTodayDashboard();
+          };
+
+          const main = document.createElement("div");
+          main.className = "today-item-main";
+          const txt = document.createElement("div");
+          txt.textContent = subtask.text;
+          const sub = document.createElement("div");
+          sub.className = "today-item-sub";
+          sub.textContent = `👤 ${person.name || "Контакт"}` + (person.group ? ` (${person.group})` : "");
+          main.appendChild(txt);
+          main.appendChild(sub);
+
+          row.appendChild(chk);
+          row.appendChild(main);
+          block.appendChild(row);
+        });
+
+        container.appendChild(block);
       }
     }
 
