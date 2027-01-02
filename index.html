@@ -244,13 +244,16 @@
     }
 
     .mode-switch-group {
-      margin-left: auto;
-      display: inline-flex;
-      gap: 5px;
-      flex-shrink: 0;
+      width: 100%;
+      display: flex;
+      gap: 4px;
     }
 
     .toolbar button.mode-nav-btn {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 4px;
+      font-size: 12px;
       background: #f0f5fa;
       border: 1.5px solid #9ab4ce;
       color: var(--accent-dark);
@@ -262,7 +265,6 @@
       color: #ffffff;
       border-color: var(--accent);
     }
-
 
     .search-box {
       position: relative;
@@ -1525,6 +1527,78 @@
       margin-top: 2px;
     }
 
+    /* Модуль «📝 Заметки и ссылки» */
+    .notes-section.hidden {
+      display: none !important;
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+    }
+
+    .note-card.pinned {
+      border-color: var(--accent);
+      border-left: 3px solid var(--accent);
+    }
+
+    .note-card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-card-title {
+      flex: 1;
+      min-width: 0;
+      font-size: var(--task-font-size);
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .note-card-body {
+      font-size: calc(var(--task-font-size) - 1px);
+      color: var(--text);
+      margin-top: 4px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .note-card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .note-tags-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .note-link-btn {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--accent-soft);
+      border: 1px solid #b8cde0;
+      color: var(--accent-dark);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
 	
   </style>
 </head>
@@ -1551,12 +1625,12 @@
           <span>Краткая справка по управлению</span>
           <span id="helpArrow">▼ Показать</span>
         </div>
-          <ul id="helpContent" class="help-content hidden">
-          <li><strong>Режимы работы (кнопки справа):</strong> <em>☀️ Сегодня</em> — сводка дня; <em>📋 Задачи</em> — дерево дел; <em>📅 Даты</em> — дни рождения и платежи; <em>👥 Люди</em> — домашняя CRM.</li>
+        <ul id="helpContent" class="help-content hidden">
+          <li><strong>Режимы работы (кнопки внизу панели):</strong> <em>☀️ Сегодня</em> — сводка дня; <em>📋 Задачи</em> — дерево дел; <em>📅 Даты</em> — дни рождения и платежи; <em>👥 Люди</em> — домашняя CRM; <em>📝 Заметки</em> — база знаний и ссылки.</li>
           <li><strong>Автосохранение и бэкап:</strong> данные хранятся в телефоне; кнопки «В файл» / «Из файла» сохраняют полную базу (подсвечивается жёлтым, если бэкап не делался >14 дней).</li>
           <li><strong>Свойства задачи (кнопка «М»):</strong> приоритет, проект, теги, срок, повторяющийся будильник, дублирование ветки, архив шаблонов и секретность.</li>
-          <li><strong>Приватность и тема:</strong> кнопка <code>🙈</code> скрывает секретные задачи и контакты (можно защитить 5-значным ПИНом через <code>🔑</code>); кнопка <code>🌙</code> включает тёмную тему.</li>
-          <li><strong>Домашняя CRM (👥 Люди):</strong> карточки людей с телефоном и днём рождения (автоматически попадает в Даты), история звонков/встреч и поручения.</li>
+          <li><strong>Приватность и тема:</strong> кнопка <code>🙈</code> скрывает секретные задачи, контакты и заметки (можно защитить 5-значным ПИНом через <code>🔑</code>); кнопка <code>🌙</code> включает тёмную тему.</li>
+          <li><strong>Заметки и ссылки (📝 Заметки):</strong> хранение полезных ссылок (кнопка «🌐 Открыть»), текстов и общих с задачами тегов, закрепление важных заметок сверху (📌).</li>
         </ul>
 
 
@@ -1574,6 +1648,10 @@
           <select id="crmGroupFilterSelect" class="filter-select hidden" title="Группа контактов">
             <option value="">Все группы</option>
           </select>
+          <select id="notesTagFilterSelect" class="filter-select hidden" title="Фильтр заметок по тегу">
+            <option value="">Все теги</option>
+          </select>
+
           <!-- Сюда автоматически переносится блок кнопок режимов в режимах «Даты» и «Люди» -->
           <div id="modeSwitchSlotTop" style="margin-left:auto; display:inline-flex;"></div>
         </div>
@@ -1597,7 +1675,9 @@
             <button id="tasksModeBtn" class="mode-nav-btn hidden" title="Перейти в список задач">📋 Задачи</button>
             <button id="datesModeBtn" class="mode-nav-btn" title="Перейти в памятные даты">📅 Даты</button>
             <button id="crmModeBtn" class="mode-nav-btn" title="Перейти в домашнюю CRM">👥 Люди</button>
+            <button id="notesModeBtn" class="mode-nav-btn" title="Перейти в заметки и ссылки">📝 Заметки</button>
           </div>
+
         </div>
 
       </div>
@@ -1629,9 +1709,7 @@
       </div>
 
       <div id="breadcrumbs" class="breadcrumbs hidden"></div>
-
-
-	  <div id="breadcrumbs" class="breadcrumbs hidden"></div>
+  
 
       <main id="taskContainer"></main>
 
@@ -1671,6 +1749,16 @@
           <div id="todayDateLabel" style="font-size:12px; color:var(--muted); font-weight:600;"></div>
         </div>
         <div id="todayListContainer"></div>
+      </section>
+
+      <section id="notesSection" class="notes-section hidden">
+        <div class="dates-header-bar">
+          <div class="dates-header-title">📝 Мои заметки</div>
+          <div class="dates-header-actions">
+            <button type="button" id="addNoteOpenBtn" class="sheet-close-btn">+ Заметка</button>
+          </div>
+        </div>
+        <div id="notesListContainer"></div>
       </section>
 
 
@@ -1975,6 +2063,52 @@
     </div>
   </div>
 
+  <!-- Выдвижная панель создания/редактирования заметки -->
+  <div id="noteModalBackdrop" class="modal-backdrop hidden">
+    <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="noteModalTitle">
+      <div class="sheet-header">
+        <div id="noteModalTitle" class="sheet-title">Новая заметка</div>
+        <button type="button" id="noteModalCloseBtn" class="sheet-close-btn">Готово</button>
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="noteTitleInput">Название заметки</label>
+        <input type="text" id="noteTitleInput" class="sheet-input" placeholder="Краткий заголовок..." />
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="noteUrlInput">Ссылка на ресурс в интернете (необязательно)</label>
+        <div class="project-input-wrap">
+          <input type="url" id="noteUrlInput" class="sheet-input" placeholder="https://..." />
+          <button type="button" id="noteClearUrlBtn" class="project-clear-btn" title="Очистить ссылку">×</button>
+        </div>
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="noteTextInput">Текст заметки / описание</label>
+        <textarea id="noteTextInput" class="sheet-input" rows="4" placeholder="Дополнительные детали, тезисы, контакты..."></textarea>
+      </div>
+
+      <div class="sheet-group">
+        <label class="sheet-label" for="noteTagInput">Теги (общие с задачами)</label>
+        <div class="tag-input-row">
+          <input type="text" id="noteTagInput" class="sheet-input" placeholder="Новый тег (без #)..." />
+          <button type="button" id="noteAddTagBtn">+</button>
+        </div>
+        <div id="noteTagChips" class="tag-chips"></div>
+        <div id="noteTagSuggestions" class="tag-suggestions"></div>
+      </div>
+
+      <div class="sheet-group">
+        <span class="sheet-label">Действия и приватность</span>
+        <div class="sheet-actions-grid">
+          <button type="button" id="notePinToggleBtn" class="sheet-action-btn">📌 Закрепить сверху</button>
+          <button type="button" id="noteSecretToggleBtn" class="sheet-action-btn">🔒 Секретная</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
 
   <div id="copyToast" class="copy-toast">📋 Скопировано в буфер</div>
 
@@ -2000,6 +2134,13 @@
     let crmPeople = new Array();
     let showCrmMode = false;
     let showTodayMode = false;
+
+    const NOTES_STORAGE_KEY = "tudunka_notes_v1";
+    let notesData = new Array();
+    let showNotesMode = false;
+    let selectedNotesTagFilter = "";
+    let editingNoteId = null;
+
     let selectedCrmGroup = "";
     let crmSortMode = "recent";
     let expandedCrmPeople = new Set();
@@ -2091,6 +2232,17 @@
       } catch (e) {
         console.error("Ошибка загрузки CRM:", e);
       }
+	  
+      try {
+        const savedNotes = localStorage.getItem(NOTES_STORAGE_KEY);
+        if (savedNotes) {
+          const parsedNotes = JSON.parse(savedNotes);
+          if (Array.isArray(parsedNotes)) notesData = parsedNotes;
+        }
+      } catch (e) {
+        console.error("Ошибка загрузки заметок:", e);
+      }
+
     }
 
 
@@ -2101,6 +2253,7 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify(treeData));
         localStorage.setItem(DATES_STORAGE_KEY, JSON.stringify(memorableDates));
         localStorage.setItem(CRM_STORAGE_KEY, JSON.stringify(crmPeople));
+        localStorage.setItem(NOTES_STORAGE_KEY, JSON.stringify(notesData));
       } catch (e) {
         console.error("Ошибка памяти при сохранении:", e);
       }
@@ -2477,33 +2630,32 @@
       const isToday = Boolean(showTodayMode);
       const isDates = Boolean(showDatesMode);
       const isCrm = Boolean(showCrmMode);
-      const isTasks = !isToday && !isDates && !isCrm;
+      const isNotes = Boolean(showNotesMode);
+      const isTasks = !isToday && !isDates && !isCrm && !isNotes;
       const searchBox = document.querySelector(".search-box");
 
       // 2-й ряд панели (Развернуть, Свернуть, Все проекты, Все теги) нужен только в режиме «Задачи»
       document.getElementById("toolbarRow2").classList.toggle("hidden", !isTasks);
 
-      // 3-й ряд (кнопки переключения режимов) показываем в Задачах, Датах и Людях; в «Сегодня» скрываем (там кнопки в 1-м ряду)
-      document.getElementById("toolbarRow3").classList.toggle("hidden", isToday);
+      // 3-й ряд (кнопки переключения режимов) показываем ВСЕГДА во всех 5 режимах
+      document.getElementById("toolbarRow3").classList.remove("hidden");
 
       const modeGroup = document.getElementById("modeSwitchGroup");
       const row3 = document.getElementById("toolbarRow3");
       const slotTop = document.getElementById("modeSwitchSlotTop");
-      if (modeGroup && row3 && slotTop) {
-        if (isToday) {
-          slotTop.classList.remove("hidden");
-          slotTop.appendChild(modeGroup);
-        } else {
-          row3.appendChild(modeGroup);
-          slotTop.classList.add("hidden");
-        }
+      if (modeGroup && row3) {
+        row3.appendChild(modeGroup);
+      }
+      if (slotTop) {
+        slotTop.classList.add("hidden");
       }
 
-      // В каждом режиме показываем кнопки перехода в три других режима
+      // В каждом режиме показываем кнопки перехода в 4 других режима
       document.getElementById("todayModeBtn").classList.toggle("hidden", isToday);
       document.getElementById("tasksModeBtn").classList.toggle("hidden", isTasks);
       document.getElementById("datesModeBtn").classList.toggle("hidden", isDates);
       document.getElementById("crmModeBtn").classList.toggle("hidden", isCrm);
+      document.getElementById("notesModeBtn").classList.toggle("hidden", isNotes);
 
       // Кнопки режима «Даты»
       document.getElementById("datesGroupToggleBtn").classList.toggle("hidden", !isDates);
@@ -2511,26 +2663,35 @@
       // Кнопки режима «Люди (CRM)»
       document.getElementById("crmGroupFilterSelect").classList.toggle("hidden", !isCrm);
 
+      // Фильтр по общим тегам в режиме «Заметки»
+      const notesTagSel = document.getElementById("notesTagFilterSelect");
+      if (notesTagSel) notesTagSel.classList.toggle("hidden", !isNotes);
+
       // Кнопки режима «Задачи» в 1-м ряду
       document.getElementById("groupProjectsBtn").classList.toggle("hidden", !isTasks);
       document.getElementById("archiveModeBtn").classList.toggle("hidden", !isTasks);
 
-      // Секретность (🙈 и 🔑) видна в Задачах, CRM и Сегодня (скрыта в Датах)
+      // Секретность (🙈 и 🔑) видна везде, кроме «Дат»
       document.getElementById("secretToggleBtn").classList.toggle("hidden", isDates);
       const pinBtn = document.getElementById("secretPinSetupBtn");
       if (pinBtn) pinBtn.classList.toggle("hidden", isDates);
 
-      // Поисковая строка видна в Задачах и в CRM (в Датах и Сегодня скрыта)
+      // Поисковая строка видна в Задачах, CRM и Заметках (в Датах и Сегодня скрыта)
       if (searchBox) {
         searchBox.classList.toggle("hidden", isDates || isToday);
         const searchInp = document.getElementById("searchInput");
         if (searchInp) {
-          searchInp.placeholder = isCrm
-            ? "Поиск по людям, событиям, заметкам..."
-            : "Поиск: текст, &проект, #тег...";
+          if (isCrm) {
+            searchInp.placeholder = "Поиск по людям, событиям, заметкам...";
+          } else if (isNotes) {
+            searchInp.placeholder = "Поиск заметок по названию, тексту, #тегу...";
+          } else {
+            searchInp.placeholder = "Поиск: текст, &проект, #тег...";
+          }
         }
       }
     }
+
 
 
     function render() {
@@ -2543,16 +2704,25 @@
       const datesSection = document.getElementById("datesSection");
       const crmSection = document.getElementById("crmSection");
       const todaySection = document.getElementById("todaySection");
+      const notesSection = document.getElementById("notesSection");
+      const tasksHeaderBar = document.getElementById("tasksHeaderBar");
       const breadcrumbsEl = document.getElementById("breadcrumbs");
+
+      const isTasksView = !showTodayMode && !showDatesMode && !showCrmMode && !showNotesMode;
+      if (tasksHeaderBar) {
+        tasksHeaderBar.style.display = isTasksView ? "flex" : "none";
+      }
+
 
       if (showTodayMode) {
         taskContainer.classList.add("hidden");
         bottomAddWrap.classList.add("hidden");
         breadcrumbsEl.classList.add("hidden");
+        tasksHeaderBar.classList.add("hidden");
         document.getElementById("archiveBanner").classList.add("hidden");
-        document.getElementById("tasksHeaderBar").classList.add("hidden");
         datesSection.classList.add("hidden");
         crmSection.classList.add("hidden");
+        notesSection.classList.add("hidden");
         todaySection.classList.remove("hidden");
         renderTodayDashboard();
         return;
@@ -2560,10 +2730,11 @@
         taskContainer.classList.add("hidden");
         bottomAddWrap.classList.add("hidden");
         breadcrumbsEl.classList.add("hidden");
+        tasksHeaderBar.classList.add("hidden");
         document.getElementById("archiveBanner").classList.add("hidden");
-        document.getElementById("tasksHeaderBar").classList.add("hidden");
         crmSection.classList.add("hidden");
         todaySection.classList.add("hidden");
+        notesSection.classList.add("hidden");
         datesSection.classList.remove("hidden");
         renderMemorableDates();
         return;
@@ -2571,20 +2742,36 @@
         taskContainer.classList.add("hidden");
         bottomAddWrap.classList.add("hidden");
         breadcrumbsEl.classList.add("hidden");
+        tasksHeaderBar.classList.add("hidden");
         document.getElementById("archiveBanner").classList.add("hidden");
-        document.getElementById("tasksHeaderBar").classList.add("hidden");
         datesSection.classList.add("hidden");
         todaySection.classList.add("hidden");
+        notesSection.classList.add("hidden");
         crmSection.classList.remove("hidden");
         renderCrmSection();
+        return;
+      } else if (showNotesMode) {
+        taskContainer.classList.add("hidden");
+        bottomAddWrap.classList.add("hidden");
+        breadcrumbsEl.classList.add("hidden");
+        tasksHeaderBar.classList.add("hidden");
+        document.getElementById("archiveBanner").classList.add("hidden");
+        datesSection.classList.add("hidden");
+        crmSection.classList.add("hidden");
+        todaySection.classList.add("hidden");
+        notesSection.classList.remove("hidden");
+        renderNotesSection();
         return;
       } else {
         taskContainer.classList.remove("hidden");
         bottomAddWrap.classList.remove("hidden");
+        tasksHeaderBar.classList.remove("hidden");
         datesSection.classList.add("hidden");
         crmSection.classList.add("hidden");
         todaySection.classList.add("hidden");
+        notesSection.classList.add("hidden");
       }
+
 	  
        const archiveBanner = document.getElementById("archiveBanner");
       if (archiveBanner) {
@@ -2877,13 +3064,13 @@
     // Экспорт и импорт JSON
     document.getElementById("exportBtn").onclick = () => {
       const payload = {
-        version: 4,
+        version: 5,
         tasks: treeData,
         dates: memorableDates,
         crm: crmPeople,
+        notes: notesData,
         secretPin: localStorage.getItem(SECRET_PIN_KEY) || ""
       };
-
 
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
 
@@ -2921,6 +3108,9 @@
             }
             if (Array.isArray(parsed.crm)) {
               crmPeople = parsed.crm;
+            }
+            if (Array.isArray(parsed.notes)) {
+              notesData = parsed.notes;
             }
             if (typeof parsed.secretPin === "string" && /^\d{5}$/.test(parsed.secretPin)) {
               localStorage.setItem(SECRET_PIN_KEY, parsed.secretPin);
@@ -3174,18 +3364,26 @@
       { label: "Без приоритета", cls: "prio-none" }
     ];
 
-    function collectProjectsAndTags(nodes, projectsSet = new Set(), tagsSet = new Set()) {
+    function collectProjectsAndTags(nodes, projectsSet = new Set(), tagsSet = new Set(), includeNotes = true) {
       for (const n of nodes) {
         if (n.project && n.project.trim()) projectsSet.add(n.project.trim());
         if (Array.isArray(n.tags)) {
           n.tags.forEach(t => { if (t && t.trim()) tagsSet.add(t.trim()); });
         }
         if (n.children && n.children.length > 0) {
-          collectProjectsAndTags(n.children, projectsSet, tagsSet);
+          collectProjectsAndTags(n.children, projectsSet, tagsSet, false);
         }
+      }
+      if (includeNotes && Array.isArray(notesData)) {
+        notesData.forEach(note => {
+          if (Array.isArray(note.tags)) {
+            note.tags.forEach(t => { if (t && t.trim()) tagsSet.add(t.trim()); });
+          }
+        });
       }
       return { projects: Array.from(projectsSet).sort(), tags: Array.from(tagsSet).sort() };
     }
+
 
     function openTaskMenu() {
       if (!activeTaskId) return;
@@ -3804,6 +4002,7 @@
       if (crmBtn) crmBtn.classList.remove("active");
 
       showTodayMode = false;
+	  showNotesMode = false;
 	  
       render();
     }
@@ -4324,6 +4523,7 @@
       showTodayMode = (targetMode === "today");
       showDatesMode = (targetMode === "dates");
       showCrmMode = (targetMode === "crm");
+      showNotesMode = (targetMode === "notes");
       if (targetMode !== "tasks") {
         showArchiveMode = false;
         const archBtn = document.getElementById("archiveModeBtn");
@@ -4336,6 +4536,7 @@
     document.getElementById("tasksModeBtn").onclick = () => switchAppMode("tasks");
     document.getElementById("datesModeBtn").onclick = () => switchAppMode("dates");
     document.getElementById("crmModeBtn").onclick = () => switchAppMode("crm");
+    document.getElementById("notesModeBtn").onclick = () => switchAppMode("notes");
 
     document.getElementById("addDateOpenBtn").onclick = () => openDateModal(null, "");
     document.getElementById("dateModalCloseBtn").onclick = closeDateModal;
@@ -5791,6 +5992,396 @@
         container.appendChild(block);
       }
     }
+
+	    // --- Модуль «📝 Заметки и ссылки» ---
+    function normalizeNoteItem(raw) {
+      if (!raw) return raw;
+      if (typeof raw.title !== "string") raw.title = "";
+      if (typeof raw.url !== "string") raw.url = "";
+      if (typeof raw.text !== "string") raw.text = "";
+      if (!Array.isArray(raw.tags)) raw.tags = new Array();
+      raw.pinned = Boolean(raw.pinned);
+      raw.secret = Boolean(raw.secret);
+      if (!raw.updatedAt) raw.updatedAt = Date.now();
+      return raw;
+    }
+
+    function normalizeExternalUrl(rawUrl) {
+      const trimmed = (rawUrl || "").trim();
+      if (!trimmed) return "";
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return trimmed;
+      return "https://" + trimmed;
+    }
+
+    function updateNotesTagFilterDropdown() {
+      const sel = document.getElementById("notesTagFilterSelect");
+      if (!sel) return;
+      const { tags } = collectProjectsAndTags(treeData);
+      const prev = selectedNotesTagFilter;
+      sel.innerHTML = '<option value="">Все теги</option>';
+      tags.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t;
+        opt.textContent = "#" + t;
+        sel.appendChild(opt);
+      });
+      sel.value = tags.includes(prev) ? prev : "";
+      selectedNotesTagFilter = sel.value;
+      sel.classList.toggle("active-filter", Boolean(selectedNotesTagFilter));
+    }
+
+    function renderNotesSection() {
+      const container = document.getElementById("notesListContainer");
+      if (!container) return;
+      container.innerHTML = "";
+
+      updateNotesTagFilterDropdown();
+
+      const q = (searchQuery || "").toLowerCase();
+      const filtered = notesData
+        .map(n => normalizeNoteItem(n))
+        .filter(n => {
+          if (!showSecretTasks && n.secret) return false;
+          if (selectedNotesTagFilter) {
+            if (!Array.isArray(n.tags) || !n.tags.includes(selectedNotesTagFilter)) return false;
+          }
+          if (!q) return true;
+          if (q.startsWith("#")) {
+            const tq = q.slice(1).trim();
+            if (!tq) return true;
+            return (n.tags || new Array()).some(t => t.toLowerCase().includes(tq));
+          }
+          const inTitle = n.title.toLowerCase().includes(q);
+          const inText = n.text.toLowerCase().includes(q);
+          const inUrl = n.url.toLowerCase().includes(q);
+          const inTags = (n.tags || new Array()).some(t => ("#" + t.toLowerCase()).includes(q));
+          return inTitle || inText || inUrl || inTags;
+        });
+
+      // Сортировка: сначала закреплённые, затем по свежести
+      filtered.sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return (b.updatedAt || 0) - (a.updatedAt || 0);
+      });
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.style.cssText = "text-align:center; color:var(--muted); padding:24px 12px; font-size:14px;";
+        empty.textContent = q || selectedNotesTagFilter
+          ? "По вашему запросу заметки не найдены."
+          : "Пока нет заметок. Нажмите «+ Заметка», чтобы сохранить полезную ссылку или текст.";
+        container.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach(note => {
+        const swipeWrap = document.createElement("div");
+        swipeWrap.className = "swipe-wrapper date-swipe-item";
+
+        const deleteBg = document.createElement("div");
+        deleteBg.className = "swipe-delete-bg";
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "swipe-delete-btn";
+        deleteBtn.title = "Удалить заметку";
+        deleteBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>';
+
+        deleteBtn.onpointerdown = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          notesData = notesData.filter(x => x.id !== note.id);
+          openedSwipeWrap = null;
+          saveData();
+          renderNotesSection();
+        };
+
+        deleteBg.appendChild(deleteBtn);
+        swipeWrap.appendChild(deleteBg);
+
+        const card = document.createElement("div");
+        card.className = "note-card task-row" + (note.pinned ? " pinned" : "");
+        card.style.display = "block";
+
+        // Заголовок + кнопки действий
+        const header = document.createElement("div");
+        header.className = "note-card-header";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "note-card-title";
+        let prefix = "";
+        if (note.pinned) prefix += "📌 ";
+        if (note.secret) prefix += "🔒 ";
+        titleEl.textContent = prefix + (note.title || "Без названия");
+
+        const actions = document.createElement("div");
+        actions.className = "crm-person-actions";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "date-mini-btn";
+        copyBtn.textContent = "📋";
+        copyBtn.title = "Копировать заметку в буфер";
+        copyBtn.onclick = () => {
+          const parts = new Array();
+          if (note.title) parts.push(note.title);
+          if (note.url) parts.push(normalizeExternalUrl(note.url));
+          if (note.text) parts.push(note.text);
+          copyTextToClipboard(parts.join("\n"));
+        };
+
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "date-mini-btn";
+        editBtn.textContent = "✎";
+        editBtn.title = "Редактировать заметку";
+        editBtn.onclick = () => openNoteModal(note.id);
+
+        actions.appendChild(copyBtn);
+        actions.appendChild(editBtn);
+
+        header.appendChild(titleEl);
+        header.appendChild(actions);
+        card.appendChild(header);
+
+        // Текст заметки (если заполнен)
+        if (note.text && note.text.trim()) {
+          const bodyEl = document.createElement("div");
+          bodyEl.className = "note-card-body";
+          bodyEl.textContent = note.text.trim();
+          card.appendChild(bodyEl);
+        }
+
+        // Подвал карточки: общие теги слева + кнопка «🌐 Открыть» справа
+        const hasTags = Array.isArray(note.tags) && note.tags.length > 0;
+        const cleanUrl = normalizeExternalUrl(note.url);
+
+        if (hasTags || cleanUrl) {
+          const footer = document.createElement("div");
+          footer.className = "note-card-footer";
+
+          const tagsBox = document.createElement("div");
+          tagsBox.className = "note-tags-wrap";
+          if (hasTags) {
+            note.tags.forEach(tag => {
+              const badge = document.createElement("span");
+              badge.className = "meta-badge-tag";
+              badge.textContent = "#" + tag;
+              tagsBox.appendChild(badge);
+            });
+          }
+          footer.appendChild(tagsBox);
+
+          if (cleanUrl) {
+            const linkBtn = document.createElement("a");
+            linkBtn.className = "note-link-btn";
+            linkBtn.href = cleanUrl;
+            linkBtn.target = "_blank";
+            linkBtn.rel = "noopener noreferrer";
+            linkBtn.textContent = "🌐 Открыть";
+            footer.appendChild(linkBtn);
+          }
+
+          card.appendChild(footer);
+        }
+
+        swipeWrap.appendChild(card);
+        attachSwipeHandlers(swipeWrap, card);
+        container.appendChild(swipeWrap);
+      });
+    }
+
+    // --- Модальная шторка создания/редактирования заметки ---
+    function renderNoteModalTags(note) {
+      const chipsBox = document.getElementById("noteTagChips");
+      const suggestBox = document.getElementById("noteTagSuggestions");
+      if (!chipsBox || !suggestBox) return;
+      chipsBox.innerHTML = "";
+      suggestBox.innerHTML = "";
+
+      (note.tags || new Array()).forEach((tag, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "tag-chip";
+        chip.textContent = "#" + tag;
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.textContent = "×";
+        delBtn.title = "Удалить тег";
+        delBtn.onclick = () => {
+          note.tags.splice(idx, 1);
+          note.updatedAt = Date.now();
+          saveData();
+          renderNoteModalTags(note);
+        };
+
+        chip.appendChild(delBtn);
+        chipsBox.appendChild(chip);
+      });
+
+      // Подсказываем все общие теги из задач и заметок
+      const { tags: allTags } = collectProjectsAndTags(treeData);
+      const unusedTags = allTags.filter(t => !(note.tags || new Array()).includes(t));
+      unusedTags.forEach(tag => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tag-suggest-btn";
+        btn.textContent = "+ #" + tag;
+        btn.onclick = () => {
+          if (!Array.isArray(note.tags)) note.tags = new Array();
+          note.tags.push(tag);
+          note.updatedAt = Date.now();
+          saveData();
+          renderNoteModalTags(note);
+        };
+        suggestBox.appendChild(btn);
+      });
+    }
+
+    function addTagToCurrentNote() {
+      if (!editingNoteId) return;
+      const note = notesData.find(n => n.id === editingNoteId);
+      if (!note) return;
+
+      const inp = document.getElementById("noteTagInput");
+      const raw = inp.value.trim().replace(/^#+/, "");
+      if (!raw) return;
+
+      if (!Array.isArray(note.tags)) note.tags = new Array();
+      if (!note.tags.includes(raw)) {
+        note.tags.push(raw);
+        note.updatedAt = Date.now();
+        saveData();
+        renderNoteModalTags(note);
+      }
+      inp.value = "";
+    }
+
+    function updateNoteModalActionButtons(note) {
+      const pinBtn = document.getElementById("notePinToggleBtn");
+      if (pinBtn) {
+        pinBtn.textContent = note.pinned ? "📌 Открепить" : "📌 Закрепить сверху";
+        pinBtn.classList.toggle("active", note.pinned);
+      }
+      const secBtn = document.getElementById("noteSecretToggleBtn");
+      if (secBtn) {
+        secBtn.textContent = note.secret ? "🔓 Снять секретность" : "🔒 Секретная";
+        secBtn.classList.toggle("active", note.secret);
+      }
+    }
+
+    function openNoteModal(noteId = null) {
+      blurActiveTask(false);
+      let note = noteId ? notesData.find(n => n.id === noteId) : null;
+
+      if (!note) {
+        note = {
+          id: "n_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6),
+          title: "",
+          url: "",
+          text: "",
+          tags: selectedNotesTagFilter ? new Array(selectedNotesTagFilter) : new Array(),
+          pinned: false,
+          secret: false,
+          updatedAt: Date.now()
+        };
+        notesData.push(note);
+        document.getElementById("noteModalTitle").textContent = "Новая заметка";
+      } else {
+        normalizeNoteItem(note);
+        document.getElementById("noteModalTitle").textContent = "Редактировать заметку";
+      }
+
+      editingNoteId = note.id;
+      document.getElementById("noteTitleInput").value = note.title || "";
+      document.getElementById("noteUrlInput").value = note.url || "";
+      document.getElementById("noteTextInput").value = note.text || "";
+      document.getElementById("noteTagInput").value = "";
+
+      renderNoteModalTags(note);
+      updateNoteModalActionButtons(note);
+
+      document.getElementById("noteModalBackdrop").classList.remove("hidden");
+      document.body.classList.add("modal-open");
+    }
+
+    function closeNoteModal() {
+      if (editingNoteId) {
+        const note = notesData.find(n => n.id === editingNoteId);
+        // Если пользователь ничего не ввёл ни в название, ни в ссылку, ни в текст — удаляем пустую заготовку
+        if (note && !note.title.trim() && !note.url.trim() && !note.text.trim()) {
+          notesData = notesData.filter(n => n.id !== editingNoteId);
+        }
+      }
+      editingNoteId = null;
+      document.body.classList.remove("modal-open");
+      document.getElementById("noteModalBackdrop").classList.add("hidden");
+      saveData();
+      renderNotesSection();
+    }
+
+    // Обработчики кнопок и полей заметок
+    document.getElementById("addNoteOpenBtn").onclick = () => openNoteModal(null);
+    document.getElementById("noteModalCloseBtn").onclick = closeNoteModal;
+    document.getElementById("noteModalBackdrop").onclick = (e) => {
+      if (e.target.id === "noteModalBackdrop") closeNoteModal();
+    };
+
+    document.getElementById("noteTitleInput").oninput = (e) => {
+      const n = notesData.find(x => x.id === editingNoteId);
+      if (n) { n.title = e.target.value; n.updatedAt = Date.now(); saveData(); }
+    };
+
+    document.getElementById("noteUrlInput").oninput = (e) => {
+      const n = notesData.find(x => x.id === editingNoteId);
+      if (n) { n.url = e.target.value; n.updatedAt = Date.now(); saveData(); }
+    };
+
+    document.getElementById("noteClearUrlBtn").onclick = () => {
+      const n = notesData.find(x => x.id === editingNoteId);
+      if (n) {
+        n.url = "";
+        n.updatedAt = Date.now();
+        document.getElementById("noteUrlInput").value = "";
+        saveData();
+      }
+    };
+
+    document.getElementById("noteTextInput").oninput = (e) => {
+      const n = notesData.find(x => x.id === editingNoteId);
+      if (n) { n.text = e.target.value; n.updatedAt = Date.now(); saveData(); }
+    };
+
+    document.getElementById("noteAddTagBtn").onclick = addTagToCurrentNote;
+    document.getElementById("noteTagInput").onkeydown = (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addTagToCurrentNote();
+      }
+    };
+
+    document.getElementById("notePinToggleBtn").onclick = () => {
+      const n = notesData.find(x => x.id === editingNoteId);
+      if (!n) return;
+      n.pinned = !n.pinned;
+      n.updatedAt = Date.now();
+      saveData();
+      updateNoteModalActionButtons(n);
+    };
+
+    document.getElementById("noteSecretToggleBtn").onclick = () => {
+      const n = notesData.find(x => x.id === editingNoteId);
+      if (!n) return;
+      n.secret = !n.secret;
+      n.updatedAt = Date.now();
+      saveData();
+      updateNoteModalActionButtons(n);
+    };
+
+    document.getElementById("notesTagFilterSelect").onchange = (e) => {
+      selectedNotesTagFilter = e.target.value;
+      renderNotesSection();
+    };
 
 	
     // Первый запуск
